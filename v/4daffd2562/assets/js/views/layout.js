@@ -68,7 +68,7 @@ export function footer() {
         <p class="wordmark wordmark-sm">${name()}</p>
         <p>${STORE.promises.base}. Ships to the United States only.</p>
         <p>Prototype for internal review. Not an operating store: no orders are created and no payments are taken.</p>
-        <p>Pictures marked “Concept preview” are 3D renders. “Real piece” is a photo of a finished keychain.</p>
+        <p>Pictures marked “Concept preview” are 3D renders. “Real piece” is our photo of a finished keychain, “Customer photo” is one taken by its buyer.</p>
       </div>
       <nav aria-label="Shop">
         <h2 class="footer-h">Shop</h2>

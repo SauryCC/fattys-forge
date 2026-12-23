@@ -81,8 +81,8 @@ export const SAMPLE = {
   petName: "Fatty", // the owner's cat
   phone: "(206) 555-0148", // 555-01xx numbers are reserved for fictional use
   photo: {
-    src: "v/79ca24543f/assets/img/samples/fatty-sample.jpg",
-    art: "v/79ca24543f/assets/img/samples/fatty-sample-artwork.webp", // the owner's drawing in the same frame (scripts/sample_artwork.py): the previews engrave this
+    src: "v/1f97df22d6/assets/img/samples/fatty-sample.jpg",
+    art: "v/1f97df22d6/assets/img/samples/fatty-sample-artwork.webp", // the owner's drawing in the same frame (scripts/sample_artwork.py): the previews engrave this
     label: "Fatty, mouth open",
     credit: "Photo of Fatty.",
     thumb: "pair-photo", // the same photo as a small picture
@@ -164,15 +164,15 @@ export const PRODUCTS = [
       { img: "real-piece", tier: "relief", real: "Real piece · Relief", alt: "Finished Relief keychain held in a hand, engraved with the face of Fatty the cat, mouth open" },
       { img: "real-piece-close", tier: "relief", real: "Real piece · Relief", alt: "Close view of the finished Relief keychain showing the engraved eyes, whiskers and fur" },
       { canvas: "keychain", img: "relief-hero", zoom: [0.92, "50% 0%"], tier: "relief", concept: true, chip: "thickness and depth are approximate", alt: "3D model of the Relief keychain hanging from its ring" },
-      { img: "relief-keys", zoom: [1.14, "100% 50%"], tier: "relief", concept: true, alt: "Render of the Relief keychain on a large key ring with a silver-colored house key" },
-      { img: "relief-low", zoom: [1.06, "50% 50%"], tier: "relief", concept: true, alt: "Render of the whole Relief keychain with its ring, seen from a low angle, showing the rim and the face raised above the background" },
-      { img: "relief-macro", tier: "relief", concept: true, alt: "Close-up render of the Relief engraving, with strokes of fur around the eyes and nose" },
-      { img: "disc-relief-gold-front", tier: "relief", concept: true, frame: "stage", alt: "Front of the Relief keychain, seen straight on, with the loop for the connector ring at the top" },
+      { img: "real-relief-keychain-tabby", tier: "relief", real: "Customer photo · Relief", alt: "Finished Relief keychain engraved with a tabby cat, whiskers and collar standing up from the metal" },
+      { img: "real-relief-keychain-cat", tier: "relief", real: "Customer photo · Relief", alt: "Finished gold-tone Relief keychain engraved with a cat looking up" },
+      { img: "real-relief-keychain-spitz", tier: "relief", real: "Customer photo · Relief", alt: "Finished Relief keychain in a hand, engraved with a smiling fluffy dog" },
       { img: "disc-relief-gold-back", tier: "relief", concept: true, frame: "stage", alt: "Back of the Relief keychain, engraved with “Fatty” and “Home by six”" },
-      { img: "keychain-{finish}", zoom: [1.08, "100% 50%"], tier: "line", concept: true, alt: "Render of a {finishName} Line keychain with a flat cat portrait and the name Fatty, beside a house key" },
+      { img: "real-line-keychain-collie", tier: "line", finish: "gold", real: "Real piece · Line", alt: "Finished Line keychain in gold tone, engraved with a black-and-white dog in dark lines" },
+      { img: "real-line-keychain-poodle", tier: "line", finish: "gold", real: "Real piece · Line", alt: "Finished Line keychain in gold tone, held in a hand, engraved with a curly-haired dog" },
+      { img: "real-line-keychain-papillon", tier: "line", finish: "silver", real: "Real piece · Line", alt: "Finished Line keychain in silver tone, held in a hand, engraved with a dog with large ears" },
       { img: "disc-{finish}-front", tier: "line", concept: true, frame: "stage", alt: "Front of the Line keychain, {finishName}: Fatty’s fine-line portrait with the name under it" },
       { img: "disc-{finish}-back", tier: "line", concept: true, frame: "stage", alt: "Back of the Line keychain, {finishName}, engraved with “Fatty” and “Home by six”" },
-      { img: "macro-line", tier: "line", finish: "gold", concept: true, focus: "50% 55%", alt: "Close-up of the Line engraving: flat, dark fine lines on brushed gold tone" },
     ],
     confirmLabel: "I checked the spelling.",
     seoTitle: "Custom Pet Portrait Keychain",

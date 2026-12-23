@@ -33,6 +33,16 @@ const ONE = [
   ["Then deleted.", STORE.promises.deletion],
 ];
 
+/** Photos of finished keychains. `Customer photo`: taken by its buyer, used with permission. */
+const WALL = [
+  ["real-relief-keychain-tabby", "Customer photo · Relief", "Finished Relief keychain engraved with a tabby cat, whiskers and collar standing up from the metal"],
+  ["real-relief-keychain-with-dog", "Customer photo · Relief", "Finished Relief keychain held up beside the black-and-white dog engraved on it"],
+  ["real-relief-keychain-cat", "Customer photo · Relief", "Finished gold-tone Relief keychain engraved with a cat looking up"],
+  ["real-relief-keychain-spitz", "Customer photo · Relief", "Finished Relief keychain in a hand, engraved with a smiling fluffy dog"],
+  ["real-line-keychain-collie", "Real piece · Line", "Finished Line keychain in gold tone, engraved with a black-and-white dog in dark lines"],
+  ["real-relief-keychain-terrier", "Customer photo · Relief", "Finished Relief keychain with its ring on brown leather, engraved with a dog with folded ears"],
+];
+
 const STEPS = [
   ["Pick your piece.", "Start with the Relief keychain, or choose a necklace or pet ID tag."],
   ["Add one clear photo.", "Eyes clear, both ears in the frame. Then see your photo and your words laid out on the piece."],
@@ -40,18 +50,10 @@ const STEPS = [
   ["We laser-engrave it.", STORE.promises.timing],
 ];
 
-/** One picture beside the last button: the mascot once its drawing is approved, the keychain on a set of keys until then. */
-const closingPicture = () =>
-  hasPicture("mascot")
-    ? html`<div class="closing-mascot">${picture("mascot", { alt: "Illustration of Fatty the cat in a denim apron, holding a small hammer and a medal at an anvil", sizes: "(min-width: 900px) 500px, 80vw" })}<p class="disclosure">Fatty, our shop cat. Illustration.</p></div>`
-    : html`<figure class="closing-piece">${picture("relief-keys", { alt: "Render of the Relief keychain on a large key ring with a silver-colored house key", sizes: "(min-width: 900px) 62vw, 106vw" })}</figure>`; // 106vw: no phone needs the 2400 file
-
 export function renderHome() {
   const key = getProduct("portrait-keychain");
   const neck = getProduct("portrait-necklace");
   const relief = tierPrice(key, "relief");
-  // On a phone the close-up is cropped at the sides, drawn about 200vw wide. 121vw keeps every phone (360 to 440 px, 2 or 3 dots each) on the 1600 file: the next one is twice as heavy, times three lights.
-  const lightSizes = "(min-width: 768px) 100vw, 121vw";
   return html`<div class="home">
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-grid">
@@ -69,10 +71,25 @@ export function renderHome() {
           </div>
         </div>
       </div>
-      <figure class="hero-piece">
+      <figure class="hero-piece" data-spin>
         ${picture("relief-hero", { alt: "Render of a round gold-tone keychain with a cat’s face engraved in deep relief inside a raised rim", sizes: "(min-width: 1024px) 660px, 84vw", eager: true })}
+        <canvas aria-hidden="true"></canvas>
+        <button class="spin-toggle" type="button" data-spin-toggle hidden>Pause</button>
         <figcaption>${conceptChip()}</figcaption>
       </figure>
+    </div>
+  </section>
+
+  <section class="band one" aria-labelledby="one-title">
+    <div class="wrap one-grid">
+      ${hasPicture("mascot") ? html`<figure class="one-mascot">${picture("mascot", { alt: "Illustration of Fatty the cat in a denim apron, holding a small hammer and a medal at an anvil", sizes: "(min-width: 900px) 500px, 80vw" })}<figcaption class="disclosure">Fatty, our shop cat. Illustration.</figcaption></figure>` : ""}
+      <div>
+        <div class="section-head">
+          <h2 id="one-title">One photo. One piece.</h2>
+          <p>There’s only one of your pet. There’s only one of this, too.</p>
+        </div>
+        <ul class="one-list">${ONE.map(([t, d]) => html`<li><h3>${t}</h3><p>${d}</p></li>`)}</ul>
+      </div>
     </div>
   </section>
 
@@ -101,36 +118,16 @@ export function renderHome() {
     </div>
   </section>
 
-  <section class="band one" aria-labelledby="one-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="one-title">One photo. One piece.</h2>
-        <p>There’s only one of your pet. There’s only one of this, too.</p>
-      </div>
-      <ul class="one-list">${ONE.map(([t, d]) => html`<li><h3>${t}</h3><p>${d}</p></li>`)}</ul>
-    </div>
-  </section>
-
   <section class="depth" aria-labelledby="depth-title">
     <div class="wrap section-head">
-      <h2 id="depth-title">Depth you can see.</h2>
-      <p>A flat mark stays on the surface. Relief gives the face height and shadow, so it changes as you turn it in the light.</p>
+      <h2 id="depth-title">Real pieces. Real pets.</h2>
+      <p>Photos of finished keychains, taken by us and by the people who carry them.</p>
     </div>
-    <div class="turn" data-turn>
-      <div class="turn-stage">
-        <div class="wrap turn-grid">
-          <div class="turn-piece">
-            ${picture("relief-hero", { alt: "Render of the Relief keychain hanging from its ring, turned slightly to the side", sizes: "(min-width: 900px) 660px, 72vw" })}
-            <canvas aria-hidden="true"></canvas>
-          </div>
-          <ul class="facts">${DEPTH.map(([t, d]) => html`<li data-fact><h3>${t}</h3><p>${d}</p></li>`)}</ul>
-        </div>
-      </div>
-    </div>
-    <div class="light" data-light>
-      ${[1, 2, 3].map((n) => (n === 1 ? picture("relief-light-1", { alt: "Close-up render of the Relief engraving: eyes, nose, whiskers and strokes of fur, lit from the side", sizes: lightSizes }) : html`<span aria-hidden="true">${picture(`relief-light-${n}`, { alt: "", sizes: lightSizes })}</span>`))}
-    </div>
-    <p class="wrap disclosure">${conceptChip()} The turning keychain and the close-up are 3D renders of the finished piece above.</p>
+    <ul class="wrap real-wall">${WALL.map(([img, chip, alt]) => html`<li><figure>
+      <div class="real-frame">${picture(img, { alt, sizes: "(min-width: 1440px) 440px, (min-width: 768px) 31vw, 46vw" })}</div>
+      <figcaption>${realChip(chip)}</figcaption>
+    </figure></li>`)}</ul>
+    <ul class="wrap facts">${DEPTH.map(([t, d]) => html`<li><h3>${t}</h3><p>${d}</p></li>`)}</ul>
   </section>
 
   <section class="band order" aria-labelledby="order-title">
@@ -144,13 +141,13 @@ export function renderHome() {
     <div class="wrap">
       <div class="section-head"><h2 id="pieces-title">Choose your piece.</h2></div>
       <div class="pieces">
-        ${piece({ product: key, tier: "relief", img: "relief-tall", title: "Relief Keychain", text: "Our deepest engraving. The face rises from the metal in an aged gold tone.", cta: "Shop the Relief Keychain", big: true })}
-        ${piece({ product: key, tier: "line", img: "keychain-gold", title: "Line Keychain", text: "Your pet in fine, flat lines, in one dark tone. Gold or silver tone.", cta: "Shop the Line Keychain" })}
+        ${piece({ product: key, tier: "relief", img: "real-piece", chip: "Real piece · Relief", title: "Relief Keychain", text: "Our deepest engraving. The face rises from the metal in an aged gold tone.", cta: "Shop the Relief Keychain", big: true })}
+        ${piece({ product: key, tier: "line", img: "real-line-keychain-poodle", chip: "Real piece · Line", title: "Line Keychain", text: "Your pet in fine, flat lines, in one dark tone. Gold or silver tone.", cta: "Shop the Line Keychain" })}
         ${NECK_RELIEF
-          ? piece({ product: neck, tier: "relief", img: "necklace-relief", title: "Portrait Necklace", text: "A round pendant in deep relief, on a fine metal chain. Also in fine-line engraving.", cta: "Shop Necklaces" })
-          : piece({ product: neck, tier: "line", img: "necklace-gold", title: "Portrait Necklace", text: "A small round pendant in fine-line engraving, on a fine metal chain.", cta: "Shop Necklaces" })}
+          ? piece({ product: neck, tier: "relief", img: "necklace-relief", chip: "Concept preview", title: "Portrait Necklace", text: "A round pendant in deep relief, on a fine metal chain. Also in fine-line engraving.", cta: "Shop Necklaces" })
+          : piece({ product: neck, tier: "line", img: "necklace-gold", chip: "Concept preview", title: "Portrait Necklace", text: "A small round pendant in fine-line engraving, on a fine metal chain.", cta: "Shop Necklaces" })}
       </div>
-      <p class="disclosure">${conceptChip()} Product pictures are 3D renders, not photos.</p>
+      <p class="disclosure">The necklace picture is a 3D render, not a photo.</p>
       <p class="tag-line">Shopping for the collar instead? <a class="more" href="#/products/portrait-id-tag">See pet ID tags</a></p>
     </div>
   </section>
@@ -169,24 +166,24 @@ export function renderHome() {
         <p class="lede">Put it on the keys you carry every day.</p>
         ${priceLine(relief, "relief")}
         ${customizeRelief("Customize Your Keychain")}
-        ${hasPicture("mascot") ? "" : html`<p class="disclosure">${conceptChip()}</p>`}
       </div>
-      ${closingPicture()}
+      <figure class="closing-photo"><div class="real-frame">${picture("real-piece-close", { alt: "Close view of the finished Relief keychain showing the engraved eyes, whiskers and fur", sizes: "(min-width: 900px) 500px, 88vw" })}</div><figcaption>${realChip("Real piece · Relief")}</figcaption></figure>
     </div>
   </section>
   </div>`;
 }
 
 /** One product. The whole tile is a link that opens the product with this engraving style chosen. */
-function piece({ product, tier, img, title, text, cta, big = false }) {
+function piece({ product, tier, img, chip, title, text, cta, big = false }) {
   return html`<a class="product-card ${big ? "is-big" : ""}" href="#/products/${product.handle}" data-handle="${product.handle}" data-tier="${tier}">
     <div class="card-body">
       <h3>${title}</h3>
       <p>${text}</p>
       ${priceLine(tierPrice(product, tier), tier)}
       <span class="more" aria-hidden="true">${cta}</span>
+      <p class="card-chip">${chip.startsWith("Real") ? realChip(chip) : conceptChip(chip)}</p>
     </div>
-    <div class="card-media">${picture(img, { alt: "", sizes: big ? "(min-width: 900px) 640px, 92vw" : "(min-width: 1440px) 660px, (min-width: 900px) 48vw, 92vw" })}</div>
+    <div class="card-media ${chip.startsWith("Real") ? "is-photo" : ""}">${picture(img, { alt: "", sizes: big ? "(min-width: 900px) 640px, 92vw" : "(min-width: 1440px) 660px, (min-width: 900px) 48vw, 92vw" })}</div>
   </a>`;
 }
 

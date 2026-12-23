@@ -99,8 +99,7 @@ h1[tabindex="-1"]:focus-visible { outline: none; }
 /* Home page: sections below the opening are laid out when the reader gets near them. The browser would otherwise lay out the whole
    page before it shows the first photo, about one second on a slow phone. The sizes are estimates until then. */
 .hero ~ section { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
-.hero ~ .depth { contain-intrinsic-size: auto 3000px; }
-@media (min-width: 768px) { .hero ~ section { contain-intrinsic-size: auto 1000px; } .hero ~ .depth { contain-intrinsic-size: auto 3400px; } }
+@media (min-width: 768px) { .hero ~ section { contain-intrinsic-size: auto 1000px; } }
 
 .skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--accent); color: var(--on-accent); padding: 12px 16px; border-radius: var(--radius-sm); }
 .skip-link:focus { top: 12px; }
@@ -264,6 +263,14 @@ a.more:hover, a:hover .more { text-decoration: underline; }
 .hero-piece { grid-row: 1; position: relative; width: min(88vw, 466px, 42.5svh); }
 .hero-piece img { width: 100%; }
 .hero-piece figcaption { position: absolute; right: 0; bottom: 0; }
+/* The turning keychain lies exactly over the still picture: same width, its frame starts 10.6 % of the width higher (views/scenes.js). */
+.hero-piece canvas { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 840 / 1110; translate: 0 -8%; visibility: hidden; touch-action: pan-y; cursor: grab; }
+.hero-piece canvas:active { cursor: grabbing; }
+.hero-piece.is-turning canvas { visibility: visible; }
+.hero-piece.is-turning picture { opacity: 0; } /* still there for screen readers: it carries the description */
+.spin-toggle { position: absolute; left: 0; bottom: 0; z-index: 1; min-width: 44px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--label); font: inherit; font-size: 0.875rem; cursor: pointer; }
+@media (max-width: 1023px) { .hero-piece figcaption { right: -10px; bottom: -14px; } .spin-toggle { left: -10px; bottom: -26px; } }
+.spin-toggle:hover { text-decoration: underline; }
 .hero-copy { grid-row: 2; display: grid; justify-items: center; }
 .hero .eyebrow { margin: 18px 0 6px; }
 /* Widths in em, not ch: ch follows the "0" of whichever face is there, and the lines would break differently in each browser. */
@@ -280,7 +287,7 @@ a.more:hover, a:hover .more { text-decoration: underline; }
   .hero-grid { grid-template: var(--hero-h) / minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; text-align: left; max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); }
   .hero-copy { display: contents; }
   .hero-piece { grid-area: 1 / 2; align-self: start; width: min(calc(var(--hero-h) * 5 / 6), 47vw, 104vw - 600px, 700px); }
-  .hero-piece figcaption { bottom: 3%; }
+  .hero-piece figcaption, .spin-toggle { bottom: 3%; }
   .hero-say { grid-area: 1 / 1; z-index: 1; margin-right: -4vw; justify-self: start; }
   .hero-buy { grid-area: 1 / 3; justify-items: start; justify-self: end; max-width: 300px; }
   .hero .eyebrow { margin: 0 0 14px; }
@@ -312,49 +319,30 @@ a.more:hover, a:hover .more { text-decoration: underline; }
 .path-more { display: flex; flex-wrap: wrap; gap: 0 32px; margin: 28px 0 0; }
 
 /* ---------------------------------------------------------------- home: one photo, one piece */
-.one { padding-top: 0; }
+.one-grid { display: grid; gap: 40px; align-items: center; }
+.one-mascot { width: min(80vw, 400px); margin: 0 auto; text-align: center; }
+.one-mascot img { width: 100%; }
+.one-mascot .disclosure { margin-top: 12px; }
+.one + .path { padding-top: 0; }
+@media (min-width: 900px) { .one-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 72px; } .one-mascot { width: min(100%, 500px); } }
 .one-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
-.one-list li { border-top: 2px solid var(--accent); padding-top: 18px; }
+.one-list li { border-top: 2px solid var(--accent); padding-top: 14px; }
 .one-list h3 { font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem); letter-spacing: -0.028em; margin: 0 0 6px; }
 .one-list p { margin: 0; color: var(--label-2); max-width: 36ch; }
-@media (min-width: 768px) { .one-list { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
 
 /* ---------------------------------------------------------------- home: depth */
-.depth { background: var(--bg-2); padding: var(--band) 0 0; }
+.depth { background: var(--bg-2); padding: var(--band) 0; }
 .depth .section-head { margin-bottom: 0; }
-.depth .disclosure { padding-top: 20px; padding-bottom: 20px; margin-top: 0; }
-/* The keychain stays in view while the page scrolls past it, and turns with the scroll bar (views/scenes.js). */
-.turn-stage { padding: 24px 0 72px; }
-.turn-grid { display: grid; gap: 16px; justify-items: center; align-items: center; }
-.turn-piece { position: relative; width: min(76vw, 420px); aspect-ratio: 840 / 1110; }
-.turn-piece img { width: 100%; }
-.turn-piece canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
-.is-turning .turn-piece canvas { visibility: visible; }
-.is-turning .turn-piece picture { visibility: hidden; }
-.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.real-wall { list-style: none; margin-top: 40px; margin-bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.real-wall figure { margin: 0; }
+.real-wall figcaption { padding-top: 8px; }
+.facts { list-style: none; margin-top: 48px; margin-bottom: 0; display: grid; gap: 20px; }
 .facts h3 { margin: 0 0 2px; }
 .facts p { margin: 0; color: var(--label-2); max-width: 34ch; }
-.facts .is-quiet h3 { color: var(--label-2); }
-@media (min-width: 900px) {
-  .turn-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; }
-  .turn-piece { width: min(100%, 64svh, 680px); }
-  .facts { gap: 40px; }
-  .facts h3 { font-size: 2rem; letter-spacing: -0.028em; margin-bottom: 6px; }
-  .facts p { font-size: 1.1875rem; line-height: 1.42; letter-spacing: -0.016em; }
+@media (min-width: 768px) {
+  .real-wall { grid-template-columns: repeat(3, 1fr); gap: 24px 20px; }
+  .facts { grid-template-columns: repeat(3, 1fr); gap: 40px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .turn { height: 250svh; }
-  .turn-stage { position: sticky; top: var(--header-h); height: calc(100svh - var(--header-h)); padding: 0; overflow: clip; }
-  .turn-grid { height: 100%; }
-  .turn-piece { align-self: start; }
-  @media (max-width: 899px) { .turn-piece { width: min(76vw, 40svh); } .facts { gap: 12px; } }
-}
-.light { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--stage); }
-.light picture, .light img { width: 100%; height: 100%; }
-.light img { object-fit: cover; }
-.light span { position: absolute; inset: 0; }
-.light span img { opacity: 0; }
-@media (min-width: 768px) { .light { aspect-ratio: 16 / 10; max-height: 100svh; width: 100%; } }
 
 /* ---------------------------------------------------------------- steps */
 .order-steps { list-style: none; margin: 0; padding: 0; display: grid; }
@@ -373,6 +361,9 @@ a.more:hover, a:hover .more { text-decoration: underline; }
 .product-card .card-body > p:not(.price) { color: var(--label-2); max-width: 34ch; margin-bottom: 14px; }
 .product-card .more { margin-top: 4px; }
 .card-media { margin-top: auto; }
+.product-card .card-body > .card-chip { margin: 12px 0 0; }
+.card-media.is-photo { margin-top: 28px; }
+.product-card .is-photo img { aspect-ratio: 4 / 3; object-fit: cover; }
 .card-media img { width: 100%; transition: scale 0.7s var(--ease); }
 @media (prefers-reduced-motion: no-preference) { @media (hover: hover) { .product-card:hover .card-media img { scale: 1.02; } } }
 @media (min-width: 900px) {
@@ -384,6 +375,7 @@ a.more:hover, a:hover .more { text-decoration: underline; }
   .product-card.is-big .card-body > p:not(.price) { font-size: 1.1875rem; line-height: 1.42; }
   .product-card.is-big .card-media { align-self: stretch; margin: 0; min-height: 0; }
   .product-card.is-big picture, .product-card.is-big img { height: 100%; object-fit: contain; }
+  .product-card.is-big .is-photo img { aspect-ratio: auto; object-fit: cover; }
 }
 .tag-line { margin: 24px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
 
@@ -406,13 +398,12 @@ a.more:hover, a:hover .more { text-decoration: underline; }
 .closing-copy h2 { max-width: 9ch; }
 .closing-copy .price { margin: 0 0 20px; }
 .closing-copy .disclosure { margin-top: 20px; }
-.closing-piece img { width: 118%; max-width: none; }
-.closing-mascot { width: min(80vw, 400px); margin: 0 auto; padding-bottom: 40px; text-align: center; }
+.closing-photo { width: min(88vw, 500px); margin: 0 auto; padding-bottom: 48px; }
+.closing-photo figcaption { padding-top: 8px; }
 @media (min-width: 900px) {
   .closing-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); align-items: center; }
   .closing-copy { padding: 64px 0 64px max(var(--gutter), calc((100vw - var(--wide)) / 2 + var(--gutter))); }
-  .closing-piece img { width: 100%; }
-  .closing-mascot { width: min(100%, 500px); padding: 56px 0; }
+  .closing-photo { width: min(100%, 500px); padding: 64px 0; }
 }
 
 /* ---------------------------------------------------------------- product page */
