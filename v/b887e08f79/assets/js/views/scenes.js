@@ -7,7 +7,7 @@ export const TURN = { count: 32, widths: [480, 840, 1260], w: 1260, h: 1665 };
 /** The size for a place this many dots wide. All 32 are loaded, so a step up waits until the smaller one is clearly too soft.
     A phone never gets there: the turn is at most 420 px wide there, 840 dots. */
 export const turnWidth = (dots) => TURN.widths[dots > 960 ? 2 : dots > 620 ? 1 : 0];
-export const turnFile = (i, width) => `v/f2f7e50f1b/assets/img/turn/${String(i).padStart(2, "0")}-${width}.webp`;
+export const turnFile = (i, width) => `v/0657aca7bf/assets/img/turn/${String(i).padStart(2, "0")}-${width}.webp`;
 
 const clamp01 = (n) => Math.min(1, Math.max(0, n));
 

@@ -3,7 +3,7 @@
 // until the first frame is drawn, and stays when there is no WebGL or something doesn't load.
 import { $, prefersReducedMotion } from "../lib/dom.js";
 
-const MODELS = { keychain: "v/f2f7e50f1b/assets/img/model/relief-keychain.glb" };
+const MODELS = { keychain: "v/0657aca7bf/assets/img/model/relief-keychain.glb" };
 
 /** How far it turns to each side, in degrees. Thickness, depth and the back are guesses until the real piece is filmed, so the back never shows. */
 export const LIMIT = 50;
