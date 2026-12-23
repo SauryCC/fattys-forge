@@ -13,7 +13,7 @@ export const IMAGES = {
   "guide-flash": {"w": 1000, "h": 1000, "widths": [360, 640, 1000], "kind": "photo"},
   "guide-crop": {"w": 1000, "h": 1000, "widths": [360, 640, 1000], "kind": "photo"},
   "guide-above": {"w": 1000, "h": 1000, "widths": [360, 640, 1000], "kind": "photo"},
-  "pair-photo": {"w": 840, "h": 840, "widths": [420, 840], "kind": "photo"},
+  "pair-photo": {"w": 1260, "h": 1260, "widths": [420, 840, 1260], "kind": "photo"},
   "real-artwork": {"w": 1000, "h": 1000, "widths": [360, 640, 1000], "kind": "artwork"},
   "relief-hero": {"w": 2000, "h": 2400, "widths": [480, 800, 1400, 2000], "kind": "render"},
   "relief-macro": {"w": 1400, "h": 1400, "widths": [480, 840, 1400], "kind": "render"},
