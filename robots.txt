@@ -1,0 +1,4 @@
+# NOT IN USE at this address: crawlers only read https://saurycc.github.io/robots.txt, which belongs to the host.
+# It starts to count when the shop has a domain of its own. Until then the noindex tag on each page does the work.
+User-agent: *
+Allow: /
