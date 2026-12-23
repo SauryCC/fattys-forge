@@ -25,7 +25,7 @@ export function picture(name, { alt, sizes = "100vw", eager = false, cls = "", f
   const meta = IMAGES[key] || PHOTOS[key];
   const altText = fillFinish(alt, finish);
   if (!meta) return html`<span class="img-missing">${altText}</span>`;
-  const dir = `v/277a6e0c30/assets/img/${meta.dir || ""}`;
+  const dir = `v/f01b582bac/assets/img/${meta.dir || ""}`;
   const set = (ext) => meta.widths.map((w) => `${dir}${key}-${w}.${ext} ${w}w`).join(", ");
   const mid = meta.widths[Math.min(1, meta.widths.length - 1)];
   const fallback = `${dir}${key}-${mid}.${meta.jpg ? "jpg" : "webp"}`;

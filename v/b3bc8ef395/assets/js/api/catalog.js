@@ -1,7 +1,7 @@
 // Catalog interface. The prototype reads products from config + the demo fixture.
 // A Shopify adapter would implement the same functions with Storefront API / Liquid JSON
 // (see docs/shopify-migration.md). Views never read the fixture directly.
-import { PRODUCTS, STORE, AXES } from "../config/store.js";
+import { PRODUCTS, STORE, AXES, SIZES } from "../config/store.js";
 import { DEMO_FIXTURE } from "../config/demo-fixture.js";
 
 function source() {
@@ -50,6 +50,23 @@ export function findVariant(product, options) {
   return product.variants.find((v) => Object.entries(v.options).every(([k, val]) => options[k] === val)) || null;
 }
 
+/** Options with every choice of the product filled in. A design saved before a choice existed (the size) gets the default. */
+export function completeOptions(product, options) {
+  const missing = (product.axes || []).filter((k) => options[k] == null && product.defaults?.[k] != null);
+  return missing.length ? { ...options, ...Object.fromEntries(missing.map((k) => [k, product.defaults[k]])) } : options;
+}
+
+/** The size of the piece with these options: { label, mm }. `mm` is only there where the size depends on a choice. */
+export function sizeOf(product, options = {}) {
+  const chosen = SIZES[completeOptions(product, options).size];
+  if (chosen) return { label: product.size.label.replace("{size}", chosen.name), mm: chosen.mm, name: chosen.name };
+  return product.size[options.tier] || product.size;
+}
+
+/** The values of an option that exist for the selected engraving style. */
+export const valuesFor = (product, options, key) =>
+  (product.optionValues[key] || []).filter((v) => key === "tier" || product.variants.some((x) => x.options.tier === options.tier && x.options[key] === v.id));
+
 /** Human-readable option summary, e.g. "Line · Gold tone · 18 in chain". */
 export function optionSummary(product, options) {
   return (product.axes || [])
@@ -71,11 +88,12 @@ export function optionState(product, options, key, value) {
   return { exists: true, available: v.available, reason: v.unavailableReason || "" };
 }
 
-/** After one option changes, keep the others valid (first available match). */
+/** After one option changes, keep the others valid: the available combination that keeps most of them. */
 export function reconcile(product, options, changedKey) {
   if (findVariant(product, options)?.available) return options;
   const keep = product.variants.filter((v) => v.available && v.options[changedKey] === options[changedKey]);
-  const best = keep.find((v) => Object.entries(v.options).every(([k, val]) => k === changedKey || options[k] === val)) || keep[0];
+  const kept = (v) => Object.entries(v.options).filter(([k, val]) => options[k] === val).length;
+  const best = keep.reduce((a, v) => (!a || kept(v) > kept(a) ? v : a), null);
   return best ? { ...best.options } : options;
 }
 

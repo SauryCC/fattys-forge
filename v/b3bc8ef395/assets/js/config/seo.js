@@ -3,6 +3,8 @@
 //   title        up to 60 characters together with the shop's name, which is added behind it
 //   description  up to 155 characters together with `prototype`, which is added while prices are demo prices or the site is closed to search
 //   {reliefPrice} is filled in from config/demo-fixture.js
+import { STORE } from "./store.js";
+
 export const SEO = {
   prototype: " Prototype, demo prices.",
   pages: {
@@ -16,7 +18,9 @@ export const SEO = {
     },
     "products/portrait-necklace": {
       title: "Custom Pet Portrait Necklace from Photo",
-      description: "A small round pendant with your pet’s portrait in fine engraved lines. Gold or silver tone, on a fine metal chain.",
+      description: STORE.flags.reliefNecklace
+        ? "Your pet’s face, laser-engraved deep on a round pendant with a fine metal chain. Relief is {reliefPrice} with free shipping."
+        : "A small round pendant with your pet’s portrait in fine engraved lines. Gold or silver tone, on a fine metal chain.",
     },
     "products/portrait-id-tag": {
       title: "Pet Portrait ID Tag, Engraved from a Photo",

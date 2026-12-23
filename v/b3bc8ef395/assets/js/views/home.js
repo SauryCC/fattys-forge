@@ -17,6 +17,8 @@ export function setFlip(flip, side) {
 const tierLink = (handle, tier, text, { cls = "more", to = "" } = {}) => html`<a class="${cls}" href="#/products/${handle}${to}" data-handle="${handle}" data-tier="${tier}">${text}</a>`;
 const customizeRelief = (text) => tierLink("portrait-keychain", "relief", text, { cls: "btn btn-primary", to: "/customize/finish" });
 
+const NECK_RELIEF = STORE.flags.reliefNecklace;
+
 /** What can be seen on the finished piece. Nothing here is a measurement or a promise about materials. */
 const DEPTH = [
   ["The face rises.", "Ears, cheeks and muzzle stand up from the metal."],
@@ -125,7 +127,9 @@ export function renderHome() {
       <div class="pieces">
         ${piece({ product: key, tier: "relief", img: "relief-tall", title: "Relief Keychain", text: "Our deepest engraving. The face rises from the metal in an aged gold tone.", cta: "Shop the Relief Keychain", big: true })}
         ${piece({ product: key, tier: "line", img: "keychain-gold", title: "Line Keychain", text: "Your pet in fine, flat lines, in one dark tone. Gold or silver tone.", cta: "Shop the Line Keychain" })}
-        ${piece({ product: neck, tier: "line", img: "necklace-gold", title: "Portrait Necklace", text: "A small round pendant in fine-line engraving, on a fine metal chain.", cta: "Shop Necklaces" })}
+        ${NECK_RELIEF
+          ? piece({ product: neck, tier: "relief", img: "necklace-relief", title: "Portrait Necklace", text: "A round pendant in deep relief, on a fine metal chain. Also in fine-line engraving.", cta: "Shop Necklaces" })
+          : piece({ product: neck, tier: "line", img: "necklace-gold", title: "Portrait Necklace", text: "A small round pendant in fine-line engraving, on a fine metal chain.", cta: "Shop Necklaces" })}
       </div>
       <p class="disclosure">${conceptChip()} Product pictures are 3D renders, not photos.</p>
       <p class="tag-line">Shopping for the collar instead? <a class="more" href="#/products/portrait-id-tag">See pet ID tags</a></p>
@@ -172,8 +176,8 @@ export const FAQ = [
   ["Will the engraving look exactly like the preview?", "No. The preview only shows where your photo and words go. After you order, we draw the artwork and you approve it. Relief is engraved deep, so the face stands up in 3D. Line is a flat, fine-line portrait in one dark tone, more like a sketch than a photo."],
   ["What photo works best?", html`One pet, facing the camera, with clear eyes and both ears in the frame. Even daylight helps. A phone photo is fine. Use the original, not a screenshot. See the <a href="#/help/photo-guide">photo guide</a>.`],
   ["Does it work for black or dark-coated pets?", "It is harder. Dark areas can merge, so detail inside a black coat may be lost. Use a bright, evenly lit photo and check that the eyes and ears stand out in the preview. We don’t have dark-coat samples to show yet."],
-  ["What is the difference between Relief and Line?", "Relief is engraved deep, so the face stands up from the metal. It comes in an aged gold tone. Line is engraved flat in fine, dark lines, in gold or silver tone. The necklace comes in Line only."],
-  ["How big are the pieces?", html`The keychain disc is about 32&nbsp;mm across, wider than a US quarter. The pendant is about 19&nbsp;mm, about the width of a US penny. The bone tag is about 39&nbsp;×&nbsp;24&nbsp;mm. These are sample specs, and final sizes will be confirmed before launch.`],
+  ["What is the difference between Relief and Line?", `Relief is engraved deep, so the face stands up from the metal. It comes in an aged gold tone. Line is engraved flat in fine, dark lines, in gold or silver tone.${NECK_RELIEF ? "" : " The necklace comes in Line only."}`],
+  ["How big are the pieces?", html`The Relief keychain comes in 25, 30 or 35&nbsp;mm (1, 1.2 or 1.4&nbsp;in) across, and the Line keychain is about 35&nbsp;mm. A US quarter is about 24&nbsp;mm. ${NECK_RELIEF ? html`The Relief pendant is about 25&nbsp;mm, the Line pendant about 19&nbsp;mm.` : html`The pendant is about 19&nbsp;mm, about the width of a US penny.`} The bone tag is about 39&nbsp;×&nbsp;24&nbsp;mm. These are sample specs, and final sizes will be confirmed before launch.`],
   ["Is shipping free?", "Yes, for every Relief piece. The cost for Line pieces is still being set. We ship to the United States only."],
   ["Can I add a name or a message?", "Yes. Keychains and necklaces have room for up to two short lines on the back. The Line keychain can also carry a name on the front."],
   ["Does the tag replace a license or a microchip?", "No. It is an ID tag with your contact number. It does not replace a city or county license tag, and it is not a tracker or a microchip. The collar is not included."],

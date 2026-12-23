@@ -2,7 +2,7 @@
 // Shopify's Ajax Cart API (items[].key, quantity, properties) so a ShopifyCart adapter can
 // replace it (docs/shopify-migration.md). Every line owns exactly one design: photo, crop and
 // engraving are bound to the line, never to the whole bag. Lines are never merged.
-import { getProduct, findVariant, maxQuantity } from "./catalog.js";
+import { getProduct, findVariant, completeOptions, maxQuantity } from "./catalog.js";
 import { retain, release } from "../lib/photo-store.js";
 import { engravingFor } from "../lib/engraving.js";
 
@@ -25,8 +25,12 @@ export function subscribe(fn) {
   return () => listeners.delete(fn);
 }
 
-function decorate(line) {
-  const product = getProduct(line.productHandle);
+/** A copy of a design with every option set, also when it was saved before the shop had that option. */
+const complete = (product, design) => ({ ...clone(design), options: completeOptions(product, design.options) });
+
+function decorate(saved) {
+  const product = getProduct(saved.productHandle);
+  const line = { ...saved, design: complete(product, saved.design) };
   const variant = findVariant(product, line.design.options);
   const unitPrice = variant ? variant.price : null;
   return {
@@ -79,6 +83,7 @@ export async function addLine(design, { quantity = 1, relation = null } = {}) {
     const existing = lines.find((l) => l.key === key);
     if (existing) return { line: decorate(existing), duplicate: true };
     const product = getProduct(design.productHandle);
+    design = complete(product, design);
     const variant = findVariant(product, design.options);
     if (!variant || !variant.available) throw new Error("This combination isn’t available.");
     if (!design.confirmed) throw new Error("Please check the design and confirm it before adding it to your bag.");
@@ -118,6 +123,7 @@ export async function updateDesign(key, design) {
   const l = lines.find((x) => x.key === key);
   if (!l) throw new Error("That item is no longer in your bag.");
   const product = getProduct(l.productHandle);
+  design = complete(product, design);
   const variant = findVariant(product, design.options);
   if (!variant || !variant.available) throw new Error("This combination isn’t available.");
   if (!design.confirmed) throw new Error("Please check the design and confirm it before saving.");

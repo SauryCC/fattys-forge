@@ -4,7 +4,7 @@ import { $, $$, prefersReducedMotion } from "../lib/dom.js";
 
 /** Pictures of the keychain turning, about 2.6 degrees apart (scripts/cutouts.py). A small screen gets the small ones. */
 export const TURN = { count: 32, widths: [480, 840], w: 840, h: 1110 };
-export const turnFile = (i, width) => `v/277a6e0c30/assets/img/turn/${String(i).padStart(2, "0")}-${width}.webp`;
+export const turnFile = (i, width) => `v/f01b582bac/assets/img/turn/${String(i).padStart(2, "0")}-${width}.webp`;
 
 const clamp01 = (n) => Math.min(1, Math.max(0, n));
 

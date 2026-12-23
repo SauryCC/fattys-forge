@@ -1,8 +1,8 @@
 import { html, $$, $ } from "../lib/dom.js";
 import { picture, fillFinish, conceptChip, realChip, priceLine, shipChip } from "./media.js";
-import { getProduct, optionState, findVariant, tierPrice } from "../api/catalog.js";
+import { getProduct, optionState, findVariant, tierPrice, sizeOf, valuesFor } from "../api/catalog.js";
 import { measure, money } from "../lib/format.js";
-import { STORE, AXES, TIERS } from "../config/store.js";
+import { STORE, AXES, TIERS, SOON } from "../config/store.js";
 import { getDraft, setOption } from "../state.js";
 import { sizeDiagram, attachDiagram, chainDiagram } from "./diagrams.js";
 import { track } from "../lib/track.js";
@@ -20,7 +20,7 @@ function tierPriceLine(product, tier) {
 export function optionPickers(product, options, { name = "opt" } = {}) {
   const groups = (product.axes || []).map((key) => {
     const axis = AXES[key];
-    const values = product.optionValues[key] || [];
+    const values = valuesFor(product, options, key);
     if (values.length <= 1 && key !== "tier") return "";
     const states = values.map((v) => ({ v, st: optionState(product, options, key, v.id) }));
     const current = values.find((v) => v.id === options[key]);
@@ -29,8 +29,8 @@ export function optionPickers(product, options, { name = "opt" } = {}) {
         ${body}
       </label>`;
     return html`<fieldset class="opt-group">
-      <legend>${axis.label} <span class="legend-value">${current?.name || ""}</span></legend>
-      <div class="${axis.style === "cards" ? "tier-cards" : axis.style === "swatches" ? "swatches" : "chips"}">
+      <legend>${axis.label} <span class="legend-value">${measure(current?.name || "")}</span></legend>
+      <div class="${axis.style === "cards" ? "tier-cards" : axis.style === "swatches" ? "swatches" : key === "size" ? "chips chips-even" : "chips"}">
         ${states.map(({ v, st }) =>
           control(
             v,
@@ -39,16 +39,20 @@ export function optionPickers(product, options, { name = "opt" } = {}) {
               ? html`<span class="tier-name">${v.name}</span><span class="tier-title">${v.title}</span>${st.available ? tierPriceLine(product, v.id) : html`<span class="tier-status">Coming soon</span>`}`
               : axis.style === "swatches"
                 ? html`<span class="swatch-dot" style="background:${v.swatch}" aria-hidden="true"></span><span class="swatch-name">${v.name}</span>`
-                : html`<span>${v.name}</span>`
+                : key === "size"
+                  ? html`<span>${measure(v.name.replace(/ \(.*/, ""))}</span> <span class="choice-sub">${measure(v.name.match(/\((.*)\)/)[1])}</span>`
+                  : html`<span>${v.name}</span>`
           )
         )}
       </div>
       ${key === "tier" && current ? html`<p class="opt-note">${current.description}</p>` : ""}
+      ${key === "size" ? html`<p class="opt-note">Pictures show 35&nbsp;mm. Larger sizes show finer detail.</p>` : ""}
       ${states.filter(({ st }) => !st.available).map(({ v, st }) => html`<p class="opt-note" id="${name}-${key}-${v.id}-why">${v.name}: ${st.reason}</p>`)}
     </fieldset>`;
   });
+  if (valuesFor(product, options, "size").length > 1) return html`${groups}`; // the choice says the size
   return html`${groups}
-  <p class="opt-static"><span class="opt-k">Shape</span> ${measure(product.size.label)} <span class="tag-sample">Sample spec</span></p>`;
+  <p class="opt-static"><span class="opt-k">Shape</span> ${measure(sizeOf(product, options).label)} <span class="tag-sample">Sample spec</span></p>`;
 }
 
 /** The price of what is selected, with free shipping and the demo label where they belong. */
@@ -63,18 +67,18 @@ const MORE = {
     front: { relief: "disc-relief-gold-front", line: "disc-{finish}-front" },
     back: { relief: "disc-relief-gold-back", line: "disc-{finish}-back" },
     backSays: "engraved with “Fatty” and “Home by six”",
-    size: ["Small enough to carry. Big enough to see.", html`The disc is about 32&nbsp;mm (1.26&nbsp;in) across. A US quarter is about 24&nbsp;mm. It hangs from a small connector ring on a key ring about 30&nbsp;mm across.`],
+    size: ["Small enough to carry. Big enough to see.", (s) => html`The disc is about ${measure(s.name)} across. A US quarter is about 24&nbsp;mm. It hangs from a small connector ring on a key ring about 30&nbsp;mm across.`],
     photos: ["One good photo is enough.", ["One pet, facing the camera", "Eyes clear, both ears in the frame", "Even daylight, no harsh shadows", "The original photo, not a screenshot"]],
     asked: [9, 1, 2, 3, 4, 5, 6, 7],
   },
   "portrait-necklace": {
     under: "See the layout of both sides before anything goes in your bag.",
-    sides: "One face. A few fine lines.",
-    says: { line: "We redraw your photo as a fine-line portrait and engrave it flat, in one dark tone. It reads like a sketch, not a printed photo. Add up to two short lines on the back, such as a name or a year." },
-    front: { line: "pendant-{finish}-front" },
-    back: { line: "pendant-{finish}-back" },
-    backSays: "engraved with “FATTY” and “BEST FRIEND”",
-    size: ["Small on purpose.", html`The pendant is about 19&nbsp;mm (0.75&nbsp;in) across, about the width of a US penny.`],
+    sides: { relief: "Their face in front. Your words behind.", line: "One face. A few fine lines." },
+    says: { relief: "The portrait fills the front, up to the raised rim. Add up to two short lines on the back, such as a name or a year.", line: "We redraw your photo as a fine-line portrait and engrave it flat, in one dark tone. It reads like a sketch, not a printed photo. Add up to two short lines on the back, such as a name or a year." },
+    front: { relief: "pendant-relief-gold-front", line: "pendant-{finish}-front" },
+    back: { relief: "pendant-relief-gold-back", line: "pendant-{finish}-back" },
+    backSays: { relief: "engraved with “Fatty” and “Best friend”", line: "engraved with “FATTY” and “BEST FRIEND”" },
+    size: ["Small on purpose.", (s) => (s.mm === 25 ? html`The pendant is about 25&nbsp;mm (1&nbsp;in) across, a little wider than a US quarter. The loop for the chain comes on top of that.` : html`The pendant is about 19&nbsp;mm (0.75&nbsp;in) across, about the width of a US penny.`)],
     photos: ["On a small pendant, simple wins.", ["Fill the frame with one face", "Eyes clear, both ears in view", "Even daylight", "The original photo, not a screenshot"]],
     asked: [9, 1, 2, 3, 5, 6, 7],
   },
@@ -95,6 +99,7 @@ const MORE = {
 const COMPARE = [
   ["Look", "The face stands up from the metal", "Fine, flat lines, like a sketch"],
   ["Finish", "Aged gold tone", "Gold tone or silver tone"],
+  ["Size", measure("25, 30 or 35 mm across"), measure("About 35 mm across")],
   ["Front", "Portrait, up to the rim", "Portrait, with a name below if you like"],
   ["Back", "Up to two short lines, optional", "Up to two short lines, optional"],
   ["Shipping", "Free shipping", "Still being set"],
@@ -106,9 +111,10 @@ export function renderProduct(handle) {
   const draft = getDraft(handle);
   const opts = draft.design.options;
   track("view_item", { product_handle: handle });
+  const full = product.axes.length > 2 && product.optionValues.tier.length > 1; // many choices: set closer, so the button stays on the first screen
 
   return html`
-  <div class="wrap pdp">
+  <div class="wrap pdp${full ? " pdp-full" : ""}">
     <div class="pdp-gallery" data-gallery>
       ${galleryMarkup(product, opts)}
     </div>
@@ -140,15 +146,17 @@ export function renderProduct(handle) {
 function moreMarkup(product, opts) {
   const m = MORE[product.handle];
   const { tier, finish } = opts;
+  const own = (words) => words[tier] ?? words; // words for each engraving style, or one for both
+  const size = sizeOf(product, opts), sizeSays = m.size[1];
   const kind = { "portrait-id-tag": "tag", "portrait-keychain": "keychain", "portrait-necklace": "pendant" }[product.handle];
   const side = (name, alt) => picture(name, { alt, finish, sizes: "(min-width: 1440px) 620px, (min-width: 700px) 44vw, 84vw" });
   return html`
   <section class="band band-alt sides" aria-labelledby="sides-h">
     <div class="wrap">
-      <div class="section-head"><h2 id="sides-h">${m.sides}</h2><p>${m.says[tier]}</p></div>
+      <div class="section-head"><h2 id="sides-h">${own(m.sides)}</h2><p>${m.says[tier]}</p></div>
       <div class="sides-grid">
         <figure>${side(m.front[tier], `Render of the front of the ${TIERS[tier].name} ${kind}, engraved with a cat portrait`)}<figcaption>Front</figcaption></figure>
-        <figure>${side(m.back[tier], `Render of the back of the ${TIERS[tier].name} ${kind}, ${m.backSays}`)}<figcaption>Back</figcaption></figure>
+        <figure>${side(m.back[tier], `Render of the back of the ${TIERS[tier].name} ${kind}, ${own(m.backSays)}`)}<figcaption>Back</figcaption></figure>
       </div>
       <p class="disclosure">${conceptChip()} Both pictures are 3D renders with sample text.</p>
     </div>
@@ -166,7 +174,7 @@ function moreMarkup(product, opts) {
     : ""}
   <section class="band size" aria-labelledby="size-h">
     <div class="wrap split">
-      <div class="split-copy"><h2 id="size-h">${m.size[0]}</h2><p>${m.size[1]} The engraved piece is a brass alloy.</p><p class="small">${STORE.sampleSpecNote}</p></div>
+      <div class="split-copy"><h2 id="size-h">${m.size[0]}</h2><p>${typeof sizeSays === "function" ? sizeSays(size) : sizeSays} The engraved piece is a brass alloy.</p><p class="small">${STORE.sampleSpecNote}</p></div>
       <div>${sizeDiagram(product, opts)}</div>
     </div>
   </section>
@@ -229,7 +237,7 @@ export function gallerySlide(g, i, on, finish) {
           ${g.canvas
             ? html`<canvas data-view="${g.canvas}" role="img" aria-label="${fillFinish(g.alt, finish)}"></canvas>`
             : picture(g.img, { alt: g.alt, finish, focus: g.focus, sizes: "(min-width: 1440px) 800px, (min-width: 1024px) 56vw, 100vw", eager: on })}
-          <figcaption>${g.real ? realChip(g.real) : conceptChip(g.chip ? `Concept preview · ${g.chip}` : undefined)}</figcaption>
+          <figcaption>${g.real ? realChip(g.real) : conceptChip(g.chip ? `Concept preview · ${g.chip}` : undefined)}${g.soon ? html` <span class="chip chip-soon">${SOON}</span>` : ""}</figcaption>
         </figure>`;
 }
 

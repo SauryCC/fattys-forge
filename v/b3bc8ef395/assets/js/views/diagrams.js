@@ -1,7 +1,9 @@
 // Original vector diagrams. Labels are HTML text, not text baked into images. Their colours are the .dg-* classes in app.css.
 import { html, raw } from "../lib/dom.js";
 import { TEMPLATES } from "../config/templates.js";
+import { sizeOf } from "../api/catalog.js";
 import { templateFor } from "../lib/engraving.js";
+import { measure } from "../lib/format.js";
 import { outline, hole } from "../lib/shapes.js";
 
 /** How the tag goes on a collar. The split ring really passes through the hole and the collar's ring: in front on one side, behind on the other. */
@@ -27,7 +29,8 @@ export function attachDiagram() {
 export function sizeDiagram(product, options) {
   const t = templateFor(product, options);
   const [vw, vh] = t.viewBox;
-  const [w, h] = t.approxMm;
+  const size = sizeOf(product, options);
+  const [w, h] = size.mm ? [size.mm, size.mm] : t.approxMm;
   const c = t.circle;
   const [x0, x1, y0, y1] = c ? [c.cx - c.r, c.cx + c.r, c.cy - c.r, c.cy + c.r] : [5, 395, 20, 260];
   const inch = (mm) => `${mm} mm (${(mm / 25.4).toFixed(2)} in)`;
@@ -36,7 +39,7 @@ export function sizeDiagram(product, options) {
     <path d="M${x0} ${y1 + 24}H${x1}M${x0} ${y1 + 14}v20M${x1} ${y1 + 14}v20" class="dg-ink" stroke-width="2.5"/>
     <path d="M${x1 + 24} ${y0}V${y1}M${x1 + 14} ${y0}h20M${x1 + 14} ${y1}h20" class="dg-ink" stroke-width="2.5"/>
   </svg>`;
-  return html`<figure class="size-diagram">${raw(svg)}<figcaption>${c ? html`<span>About ${inch(w)} across${t.tab ? ", plus the loop" : ""}</span>` : html`<span>Width about ${inch(w)}</span><span>Height about ${inch(h)}</span>`}</figcaption></figure>`;
+  return html`<figure class="size-diagram">${raw(svg)}<figcaption>${c ? html`<span>About ${size.mm ? measure(size.label.replace(/^.*about /, "")) : inch(w)} across${t.tab ? ", plus the loop" : ""}</span>` : html`<span>Width about ${inch(w)}</span><span>Height about ${inch(h)}</span>`}</figcaption></figure>`;
 }
 
 export function chainDiagram(selected) {

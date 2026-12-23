@@ -1,5 +1,5 @@
 import { html, raw, $, $$, announce } from "../lib/dom.js";
-import { getProduct, findVariant, maxQuantity, optionState, optionSummary, shippingNote } from "../api/catalog.js";
+import { getProduct, findVariant, maxQuantity, optionState, optionSummary, shippingNote, sizeOf, valuesFor } from "../api/catalog.js";
 import * as cart from "../api/cart.js";
 import { getDraft, setDraftPhoto, setOption, changed, resetDraft, startMatchingDraft, matchingKeychainDesign, SAMPLES, owner } from "../state.js";
 import { STORE, SAMPLE, AXES } from "../config/store.js";
@@ -127,12 +127,20 @@ function previewFaces(product, d, { safe, side }) {
 }
 
 /* ---- step 1 */
+/** Says which choices don't change the price: those that are really open for this engraving style. */
+function samePrice(product, options) {
+  const offered = product.variants.filter((v) => v.available && v.options.tier === options.tier);
+  const words = { finish: "finish", size: "size", chain: "chain length" };
+  const open = Object.keys(words).filter((k) => new Set(offered.map((v) => v.options[k])).size > 1);
+  if (!open.length || new Set(offered.map((v) => v.price)).size !== 1) return "";
+  return html`<p class="small muted">The price is the same for every ${open.map((k) => words[k]).join(" and ")}.</p>`;
+}
+
 function finishStep(product, d) {
-  const prices = new Set(product.variants.filter((v) => v.price != null && v.options.tier === d.design.options.tier).map((v) => v.price));
   return html`
     <form data-cz-options class="stack">${optionPickers(product, d.design.options, { name: "cz" })}</form>
     ${product.optionValues.chain ? html`<div class="detail-card compact" data-chain-diagram>${chainDiagram(d.design.options.chain)}</div>` : ""}
-    ${prices.size === 1 ? html`<p class="small muted">The price is the same for every ${product.optionValues.chain ? "finish and chain length" : "finish"}.</p>` : ""}
+    <div data-same-price>${samePrice(product, d.design.options)}</div>
     ${product.notIncluded ? html`<p class="small"><strong>${product.notIncluded}</strong> Includes ${product.includes.join(" and ").toLowerCase()}.</p>` : html`<p class="small">Includes ${product.includes.join(", ").toLowerCase()}.</p>`}`;
 }
 
@@ -221,7 +229,7 @@ function personalizeStep(product, d) {
   return html`<form class="stack" data-text-form novalidate>
     ${f.name && templateFor(product, d.design.options).front.name
       ? field("name", { ...f.name, optional: true }, t.name, { extra: nameOpts })
-      : product.tierKind ? html`<p class="small muted">On Relief the portrait fills the whole front. A name can go on the back.</p>` : ""}
+      : product.tierKind?.[d.design.options.tier] ? html`<p class="small muted">On Relief the portrait fills the whole front. A name can go on the back.</p>` : ""}
     ${isTag
       ? html`<fieldset class="opt-group inline">
           <legend>Where should the name go?</legend>
@@ -280,13 +288,13 @@ function reviewStep(product, d) {
       : ""}
     ${d.reconfirm && !des.confirmed ? html`<div class="notice notice-warn" role="status">${ICON.alert}<p>You changed the design, so please check it again.</p></div>` : ""}
     <dl class="review-list">
-      ${(product.axes || []).map((key) => {
+      ${(product.axes || []).filter((key) => key !== "size").map((key) => {
         const v = opt[key]?.find((o) => o.id === des.options[key]);
         if (!v) return "";
         const label = AXES[key].label;
         return html`<div><dt>${label}</dt><dd><span>${v.name}${key === "tier" ? html` <span class="muted small">(${v.title.replace(/^[A-Z](?=[a-z])/, (ch) => ch.toLowerCase())})</span>` : ""}</span><a href="#/products/${product.handle}/customize/finish" class="edit-link">Edit<span class="visually-hidden"> ${label.toLowerCase()}</span></a></dd></div>`;
       })}
-      <div><dt>Size</dt><dd><span>${measure(product.size.label)} <span class="tag-sample">Sample spec</span></span></dd></div>
+      <div><dt>Size</dt><dd><span>${measure(sizeOf(product, des.options).label)} <span class="tag-sample">Sample spec</span></span>${valuesFor(product, des.options, "size").length > 1 ? html`<a href="#/products/${product.handle}/customize/finish" class="edit-link">Edit<span class="visually-hidden"> size</span></a>` : ""}</dd></div>
       <div><dt>Photo</dt><dd><span class="with-thumb">${photo ? html`<span class="crop-thumb"><img src="${photo.url}" alt="" style="${cropStyle(photo, des.crop)}"></span> ${photo.source === "sample" ? "Sample photo" : "Your photo"}, cropped as shown` : "None"}</span><a href="#/products/${product.handle}/customize/photo" class="edit-link">Edit<span class="visually-hidden"> photo</span></a></dd></div>
       ${rows.map((r) => html`<div><dt>${r.label}</dt><dd><span>${r.value}</span><a href="#/products/${product.handle}/customize/personalize" class="edit-link">Edit<span class="visually-hidden"> ${r.label.toLowerCase()} text</span></a></dd></div>`)}
       <div><dt>Includes</dt><dd><span>${product.includes.join(", ")}${product.notIncluded ? html`. <strong>${product.notIncluded}</strong>` : ""}</span></dd></div>
@@ -342,7 +350,7 @@ export function offerMarkup(tagDesign, state = {}) {
   const includeName = state.includeName ?? !!(tagDesign.text.name || "").trim();
   const preview = matchingKeychainDesign(tagDesign, { finish: state.finish, includeName });
   const price = findVariant(key, preview.options)?.price;
-  const finishes = key.optionValues.finish.filter((f) => optionState(key, { tier: preview.options.tier }, "finish", f.id).available);
+  const finishes = key.optionValues.finish.filter((f) => optionState(key, preview.options, "finish", f.id).available);
   const name = (tagDesign.text.name || "").trim();
   if (state.added) {
     return html`<div class="offer offer-done" role="status">${ICON.check}<p><strong>Matching keychain added.</strong> Same photo, no phone number.</p></div>`;
@@ -351,7 +359,7 @@ export function offerMarkup(tagDesign, state = {}) {
     <div class="offer-art">${raw(pieceSVG({ product: key, design: preview, side: "front", label: "Layout preview of the matching keychain front" }))}</div>
     <div class="offer-body">
       <h2 id="offer-h">Add a matching keychain?</h2>
-      <p class="offer-opts">${optionSummary(key, preview.options)}</p>
+      <p class="offer-opts">${measure(optionSummary(key, preview.options))}</p>
       <p>The same face, on your keys. We reuse this photo and fit it to the round disc. Your phone number isn’t added.</p>
       ${finishes.length > 1
         ? html`<fieldset class="opt-group inline">
@@ -496,6 +504,7 @@ export function bindCustomizer(root, handle, ctx) {
     $("[data-cz-options]", root).innerHTML = optionPickers(product, d.design.options, { name: "cz" }).s;
     const cd = $("[data-chain-diagram]", root);
     if (cd) cd.innerHTML = chainDiagram(d.design.options.chain).s;
+    $("[data-same-price]", root).innerHTML = html`${samePrice(product, d.design.options)}`.s;
     refreshPreview();
     updateBar();
     $(`[data-opt="${input.dataset.opt}"][value="${input.value}"]`, root)?.focus();

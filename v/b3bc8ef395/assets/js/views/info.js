@@ -113,8 +113,8 @@ export function renderHelp() {
       <h2 id="h-size">Sizes, and how to attach a pet tag.</h2>
       <p class="lede">A pet tag goes on the metal ring of the collar, using the split ring included. The collar is not included.</p>
       <dl class="spec">
-        <div><dt>Portrait Keychain</dt><dd>Round, about 32&nbsp;mm, on a key ring about 30&nbsp;mm across. Relief has a loop on top.</dd></div>
-        <div><dt>Portrait Necklace</dt><dd>Round pendant, about 19&nbsp;mm. Chain 16, 18 or&nbsp;20&nbsp;in.</dd></div>
+        <div><dt>Portrait Keychain</dt><dd>Round. Relief comes in 25, 30 or 35&nbsp;mm, Line is about 35&nbsp;mm. On a key ring about 30&nbsp;mm across. Relief has a loop on top.</dd></div>
+        <div><dt>Portrait Necklace</dt><dd>${STORE.flags.reliefNecklace ? html`Round pendant. Relief is about 25&nbsp;mm, Line about 19&nbsp;mm.` : html`Round pendant, about 19&nbsp;mm.`} Chain 16, 18 or&nbsp;20&nbsp;in.</dd></div>
         <div><dt>Portrait ID Tag</dt><dd>Bone, about 39&nbsp;×&nbsp;24&nbsp;mm. Comes with a small split ring, about 12&nbsp;mm across.</dd></div>
         <div><dt>Materials</dt><dd>${p.materials || PENDING}. Necklace chain: ${p.chainMaterial || PENDING}. Silver tone: ${p.silverTone || PENDING}.</dd></div>
       </dl>

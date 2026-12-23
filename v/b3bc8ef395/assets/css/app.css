@@ -212,6 +212,8 @@ a.more:hover, a:hover .more { text-decoration: underline; }
 
 /* Labels of a picture are plain caption text: always there, never a sticker on the piece. */
 .chip { display: inline-block; font-size: 0.8125rem; line-height: 1.4; letter-spacing: -0.003em; font-weight: 400; color: var(--label-2); }
+.chip-soon { font-size: 0.9375rem; font-weight: 600; color: var(--label); margin-left: 8px; }
+@media (max-width: 639px) { .chip-soon { display: block; margin: 4px 0 0; } }
 .chip-real { font-weight: 500; color: var(--label); }
 .chip-ship { padding: 4px 11px; border-radius: var(--radius-pill); background: var(--ship-tint); color: var(--ship); font-weight: 500; }
 .disclosure { font-size: 0.8125rem; line-height: 1.45; letter-spacing: -0.003em; color: var(--label-2); margin: 24px auto 0; }
@@ -411,10 +413,12 @@ a.more:hover, a:hover .more { text-decoration: underline; }
 .gallery-slide img, .thumb img { width: 100%; height: 100%; object-fit: cover; }
 .gallery-slide.on-stage img { object-fit: contain; padding: 5%; }
 .is-cut img { object-fit: contain; object-position: var(--at); scale: var(--zoom); transform-origin: var(--at); }
+.gallery-slide.on-wide picture { aspect-ratio: 4 / 3; max-height: none; }
 .gallery-slide figcaption { text-align: center; line-height: 1; }
 .thumbs { display: flex; gap: 10px; overflow-x: auto; padding: 4px; justify-content: safe center; }
 .thumb { flex: none; width: 64px; height: 64px; padding: 0; border-radius: var(--radius-sm); border: 0; background: var(--stage); overflow: hidden; cursor: pointer; }
 .thumb picture { height: 100%; }
+.thumb.on-wide img { object-fit: contain; }
 .thumb.on-stage img { object-fit: contain; padding: 6px; }
 .thumb[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); }
 @media (min-width: 640px) and (max-width: 1023px) { .gallery-slide picture, .gallery-slide canvas { max-height: 70svh; } }
@@ -435,6 +439,17 @@ a.more:hover, a:hover .more { text-decoration: underline; }
 .includes ul { margin: 0; padding: 0; list-style: none; color: var(--label-2); display: grid; gap: 2px; font-size: 0.9375rem; }
 @media (min-width: 1024px) { .pdp-base { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) 400px; gap: 64px; } .pdp-base .promises { grid-template-columns: repeat(3, 1fr); gap: 40px; } }
 /* one engraving style only (the necklace): a line, not a card to choose from */
+/* A page with many choices, set closer so that its button stays on the first screen of a desktop */
+@media (min-width: 1024px) {
+  .pdp-full .price { gap: 6px 10px; margin-bottom: 16px; }
+  .pdp-full .price .demo-label { flex-basis: auto; }
+  .pdp-full .opt-group { margin-bottom: 14px; }
+  .pdp-full .opt-group legend { margin-bottom: 7px; }
+  .pdp-full .tier-card { padding: 12px 14px; }
+  .pdp-full .tier-price { margin-top: 4px; flex-wrap: nowrap; }
+  .pdp-full .tier-price .chip { padding-inline: 8px; white-space: nowrap; }
+  .pdp-full .opt-note { margin-top: 7px; }
+}
 .pdp-info .tier-card:only-child .tier-title { display: none; }
 .pdp-info .tier-card:only-child { grid-template-columns: 1fr auto; padding-block: 11px; min-height: 0; }
 .pdp-info .tier-card:only-child .tier-price { grid-area: 1 / 2 / 3; margin: 0; }
@@ -517,6 +532,9 @@ a.more:hover, a:hover .more { text-decoration: underline; }
 .swatch-dot.sm { width: 20px; height: 20px; }
 .is-unavailable { color: var(--label-2); text-decoration: line-through; border-style: dashed; cursor: not-allowed; background: var(--bg-2); }
 .is-unavailable input { cursor: not-allowed; }
+.chips-even { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.chips-even .choice { justify-content: center; padding: 0 6px; gap: 6px; white-space: nowrap; }
+.choice-sub { font-size: 0.875rem; color: var(--label-2); }
 .opt-note { font-size: 0.875rem; color: var(--label-2); margin: 10px 0 0; }
 .opt-static { font-size: 0.9375rem; color: var(--label-2); display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
 .opt-k { font-weight: 600; color: var(--label); }

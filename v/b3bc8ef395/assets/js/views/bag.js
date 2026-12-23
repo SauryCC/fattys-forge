@@ -2,7 +2,7 @@ import { html, raw, $, $$, announce } from "../lib/dom.js";
 import * as cart from "../api/cart.js";
 import { getProduct, optionSummary, shippingNote } from "../api/catalog.js";
 import { shipChip } from "./media.js";
-import { money } from "../lib/format.js";
+import { money, measure } from "../lib/format.js";
 import { STORE } from "../config/store.js";
 import { pieceSVG, describeSide, previewNote } from "./preview.js";
 import { engravingSummary } from "../lib/engraving.js";
@@ -13,7 +13,7 @@ import { track } from "../lib/track.js";
 import { stats } from "../lib/photo-store.js";
 
 function optionText(line) {
-  return optionSummary(getProduct(line.productHandle), line.design.options);
+  return measure(optionSummary(getProduct(line.productHandle), line.design.options));
 }
 
 function relationText(line, items) {

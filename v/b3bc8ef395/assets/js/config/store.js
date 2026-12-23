@@ -28,6 +28,9 @@ export const STORE = {
     matchingKeychainOffer: true,
     originalColorsToggle: true,
     cameraCaptureButton: true,
+    // The Relief necklace (25 mm, $50, free shipping). Everything for it is ready, but the owner wants one piece engraved as a test first.
+    // true = the necklace page opens on Relief with Line second, and the build adds its pictures from prepared/relief-necklace/.
+    reliefNecklace: false,
   },
 
   photo: {
@@ -76,8 +79,8 @@ export const SAMPLE = {
   petName: "Fatty", // the owner's cat
   phone: "(206) 555-0148", // 555-01xx numbers are reserved for fictional use
   photo: {
-    src: "v/277a6e0c30/assets/img/samples/fatty-sample.jpg",
-    art: "v/277a6e0c30/assets/img/samples/fatty-sample-artwork.webp", // the owner's drawing in the same frame (scripts/sample_artwork.py): the previews engrave this
+    src: "v/f01b582bac/assets/img/samples/fatty-sample.jpg",
+    art: "v/f01b582bac/assets/img/samples/fatty-sample-artwork.webp", // the owner's drawing in the same frame (scripts/sample_artwork.py): the previews engrave this
     label: "Fatty, mouth open",
     credit: "Photo of Fatty.",
     thumb: "pair-photo", // the same photo as a small picture
@@ -90,11 +93,13 @@ export const SAMPLE = {
 //   tier     only shown for this engraving tier        finish  only shown for this finish
 //   concept  render or composite: labeled "Concept preview" (add a note with `chip`)
 //   real     photo of a finished piece, with the label to show. Only for a tier the piece was really made in.
-//   frame    "stage" = cut-out on the light stage; default fills the frame
+//   soon     true for a piece that can't be ordered yet: says so in words beside "Concept preview" (SOON). The alt text has to say it too.
+//   frame    "stage" = cut-out on the light stage; "wide" = a 4:3 frame, for a piece that runs out of two edges; default fills the frame
 //   focus    CSS object-position for pictures the frame crops
 //   zoom     for a cut-out: shown whole, then this much larger around this point (an edge the piece runs out of stays on the frame's edge)
 //   canvas   name of a script-driven view, such as a keychain to turn by hand. The slide then holds <canvas data-view="name"> instead of the
 //            picture; `img` stays its small picture, `alt` its name. No entry uses it yet (views/product.js, gallerySlide).
+export const SOON = "Coming soon. Owner-and-pet portraits can’t be ordered yet.";
 export const PRODUCTS = [
   {
     handle: "portrait-id-tag",
@@ -119,9 +124,11 @@ export const PRODUCTS = [
     },
     gallery: [
       { img: "tag-relief-gold-front", tier: "relief", concept: true, frame: "stage", alt: "Front of the Relief tag: portrait, name and rim stand up from the metal" },
+      { img: "tag-duo-relief-gold-front", tier: "relief", concept: true, soon: true, frame: "stage", alt: "Coming soon, can’t be ordered yet: render of a Relief tag with an owner holding their cat, and the name Fatty" },
       { img: "tag-relief-gold-back", tier: "relief", concept: true, frame: "stage", alt: "Render of the back of the Relief pet ID tag, engraved with the sample number (206) 555-0148" },
       { img: "relief-macro", tier: "relief", concept: true, chip: "keychain shown", alt: "Close-up render of the Relief engraving, with strokes of fur around the eyes and nose" },
       { img: "tag-scene-relief", zoom: [1.24, "50% 50%"], tier: "relief", concept: true, alt: "Render of a bone-shaped Relief pet ID tag with a raised cat portrait, name and rim" },
+      { img: "tag-scene-duo", zoom: [1.24, "50% 50%"], tier: "relief", concept: true, soon: true, alt: "Coming soon, can’t be ordered yet: render of a bone-shaped Relief tag on its ring, engraved with an owner holding their cat" },
       { img: "tag-{finish}-front", tier: "line", concept: true, frame: "stage", alt: "Front of the tag, {finishName}: Fatty’s fine-line portrait with the name under it" },
       { img: "tag-{finish}-back", tier: "line", concept: true, frame: "stage", alt: "Back of the tag, {finishName}, engraved with the phone number (206) 555-0148" },
       { img: "collar-gold", zoom: [1, "100% 0%"], tier: "line", finish: "gold", concept: true, chip: "collar not included", alt: "Render of a gold-tone pet ID tag hanging from the metal ring of a red collar, which is not included" },
@@ -135,8 +142,8 @@ export const PRODUCTS = [
     handle: "portrait-keychain",
     kind: "disc",
     tierKind: { relief: "medal" }, // Relief is made on its own blank: a loop on top, the portrait up to the rim
-    axes: ["tier", "finish"],
-    defaults: { tier: "relief", finish: "gold" }, // decided by the owner on 2026-12-22: the deep engraving is what the shop is about
+    axes: ["tier", "finish", "size"], // only Relief has more than one size, so only Relief shows the choice
+    defaults: { tier: "relief", finish: "gold", size: "35mm" }, // decided by the owner on 2026-12-22: the deep engraving is what the shop is about
     title: "Portrait Keychain",
     headline: "Custom Pet Portrait Keychain",
     lede: { relief: "The face you know, raised in metal. Laser-engraved deep from your photo, in an aged gold tone.", line: "The face you know, in fine lines. Laser-engraved flat from your photo, in one dark tone." },
@@ -144,7 +151,7 @@ export const PRODUCTS = [
     wearer: "For your keys",
     summary: "A round disc with your pet’s portrait, on a large key ring you carry every day.",
     includes: ["Engraved round disc", "Connector ring", "Large key ring"],
-    size: { label: "Round, about 32 mm (1.26 in)" },
+    size: { label: "Round, about {size}" }, // {size} is the size that is chosen
     needsPhone: false,
     fields: {
       name: { label: "Name under the portrait", hint: "Optional.", template: "front.name" },
@@ -186,14 +193,28 @@ export const PRODUCTS = [
       line2: { label: "Back, line 2", hint: "Optional, like a year.", template: "back.lines.1" },
     },
     gallery: [
-      { img: "necklace-{finish}", zoom: [1.22, "54% 0%"], concept: true, alt: "Render of a round {finishName} pendant with a fine-line cat portrait on a metal chain" },
-      { img: "pendant-{finish}-front", concept: true, frame: "stage", alt: "Front of the pendant, {finishName}, engraved with Fatty’s portrait" },
-      { img: "pendant-{finish}-back", concept: true, frame: "stage", alt: "Back of the pendant, {finishName}, engraved with “FATTY” and “BEST FRIEND”" },
+      { img: "necklace-{finish}", tier: "line", zoom: [1.22, "54% 0%"], concept: true, alt: "Render of a round {finishName} pendant with a fine-line cat portrait on a metal chain" },
+      { img: "pendant-{finish}-front", tier: "line", concept: true, frame: "stage", alt: "Front of the pendant, {finishName}, engraved with Fatty’s portrait" },
+      { img: "pendant-{finish}-back", tier: "line", concept: true, frame: "stage", alt: "Back of the pendant, {finishName}, engraved with “FATTY” and “BEST FRIEND”" },
     ],
     confirmLabel: "I checked the spelling and the chain length.",
     seoTitle: "Custom Pet Portrait Necklace",
   },
 ];
+
+if (STORE.flags.reliefNecklace) {
+  const neck = PRODUCTS.find((p) => p.handle === "portrait-necklace");
+  neck.tierKind = { relief: "medal" }; // the blank of the Relief keychain, smaller
+  neck.defaults.tier = "relief";
+  neck.lede.relief = "Their face, raised in metal, to keep close. Laser-engraved deep, in an aged gold tone.";
+  neck.size.relief = { label: "Round pendant, about 25 mm (1 in)", mm: 25 };
+  neck.gallery.unshift(
+    { img: "necklace-relief", zoom: [1.3, "50% 0%"], tier: "relief", concept: true, alt: "Render of a round Relief pendant with a raised cat portrait, hanging from a fine metal chain" },
+    { img: "pendant-relief-gold-front", tier: "relief", concept: true, frame: "stage", alt: "Front of the Relief pendant, seen straight on, with the loop for the chain at the top" },
+    { img: "pendant-relief-gold-back", tier: "relief", concept: true, frame: "stage", alt: "Back of the Relief pendant, engraved with “Fatty” and “Best friend”" },
+    { img: "necklace-relief-low", tier: "relief", concept: true, frame: "wide", alt: "Render of the Relief pendant from a low angle, showing the rim and the face raised above the background" }
+  );
+}
 
 // Engraving tiers. Adding a tier = one entry here + its variants in the catalog (fixture now,
 // Shopify later). The storefront, options and bag pick it up from config.
@@ -216,7 +237,15 @@ export const TIERS = {
 export const AXES = {
   tier: { label: "Engraving", style: "cards", values: () => TIERS },
   finish: { label: "Finish", style: "swatches", values: () => FINISHES },
+  size: { label: "Size", style: "chips", values: () => SIZES },
   chain: { label: "Chain length", style: "chips", values: () => CHAIN_LENGTHS },
+};
+
+/** Diameters, decided by the owner on 2026-12-22. All cost the same. */
+export const SIZES = {
+  "25mm": { name: "25 mm (1 in)", mm: 25 },
+  "30mm": { name: "30 mm (1.2 in)", mm: 30 },
+  "35mm": { name: "35 mm (1.4 in)", mm: 35 }, // the size of the finished piece in the photos, measured by the owner
 };
 
 export const FINISHES = {
