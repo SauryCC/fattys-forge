@@ -1,7 +1,7 @@
 // Session state for drafts (designs being customized). Memory only.
 import { getProduct, defaultOptions, reconcile } from "./api/catalog.js";
 import { addStaticPhoto, retain, release } from "./lib/photo-store.js";
-import { emptyText } from "./lib/engraving.js";
+import { emptyText, templateFor } from "./lib/engraving.js";
 import { defaultCrop } from "./lib/crop.js";
 import { uid } from "./lib/format.js";
 import { SAMPLE } from "./config/store.js";
@@ -48,6 +48,21 @@ export function setDraftPhoto(d, photoId, crop) {
   changed(d);
 }
 
+/** A name has to go on the back when the piece has no room for it on the front. It takes the first free line; typed text is never dropped. */
+function placeName(product, options, text) {
+  const name = (text.name || "").trim();
+  if (!name || product.kind === "bone" || templateFor(product, options).front.name) return;
+  const line = ["line1", "line2"].find((k) => !(text[k] || "").trim());
+  if (line) Object.assign(text, { [line]: name, name: "" });
+}
+
+/** Change one option of a draft. The others follow if the combination does not exist. */
+export function setOption(d, product, key, value) {
+  d.design.options = reconcile(product, { ...d.design.options, [key]: value }, key);
+  placeName(product, d.design.options, d.design.text);
+  changed(d);
+}
+
 /** Any change to the design after confirmation requires confirming again. */
 export function changed(d) {
   if (d.design.confirmed) {
@@ -80,10 +95,11 @@ export function startEdit(lineKey) {
 export function matchingKeychainDesign(tagDesign, { finish, includeName }) {
   const product = getProduct("portrait-keychain");
   const d = newDesign(product);
-  d.options = reconcile(product, { ...defaultOptions(product), tier: tagDesign.options.tier, finish: finish || tagDesign.options.finish }, "finish");
+  d.options = reconcile(product, { ...defaultOptions(product), tier: tagDesign.options.tier, finish: finish || tagDesign.options.finish }, "tier");
   d.photoId = tagDesign.photoId;
   d.crop = { ...tagDesign.crop };
   d.text = { ...emptyText(), name: includeName ? (tagDesign.text.name || "").trim() : "" };
+  placeName(product, d.options, d.text);
   return d;
 }
 

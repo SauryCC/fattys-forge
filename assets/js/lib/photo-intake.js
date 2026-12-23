@@ -29,6 +29,24 @@ export async function sniff(file) {
 export const HEIC_HELP =
   "This looks like an HEIC photo, which this browser can’t open. On iPhone, choose the photo from your Photos library in Safari, which usually converts it to JPEG. On a Mac, open it in Preview and choose File › Export › JPEG, then add that copy.";
 
+/** The photo, turned upright. Browsers from before 2023 (iOS 15, Chrome 111) refuse this option, and a HEIC photo may only open as an ordinary picture: both go through an <img>, which turns it as well. A damaged file stays an error. */
+async function open(file, type) {
+  try {
+    return await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch (err) {
+    if (!(err instanceof TypeError) && type !== "image/heic") throw err;
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return img;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export async function intake(file) {
   const cfg = STORE.photo;
   if (!file) throw new PhotoError("none", "No photo was selected.");
@@ -43,7 +61,7 @@ export async function intake(file) {
   }
   let bitmap;
   try {
-    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    bitmap = await open(file, type);
   } catch {
     if (type === "image/heic") throw new PhotoError("heic", HEIC_HELP);
     throw new PhotoError("decode", "This photo couldn’t be opened. It may be damaged or only partly downloaded. Try another copy of the photo.");

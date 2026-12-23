@@ -77,7 +77,7 @@ function show(parts, page, { keepScroll = false } = {}) {
   if (parts.length === 0) {
     view = renderHome();
     bind = bindHome;
-    title = `${STORE.brand.name} · Custom pet portraits engraved in metal`;
+    title = `${STORE.brand.name} · ${STORE.brand.tagline}`;
   } else if (parts[0] === "products" && parts[1]) {
     const handle = parts[1];
     const product = getProduct(handle);
@@ -117,7 +117,7 @@ function show(parts, page, { keepScroll = false } = {}) {
   if (!(first && built && !parts.length)) render(main, view);
   document.documentElement.classList.remove("opening");
   document.title = title;
-  $('meta[name="theme-color"]', document).content = parts.length ? "#fcf4f1" : "#211b13"; // the bar of a phone browser: dark above the dark opening
+  if (!first) $('meta[name="theme-color"]', document).content = getComputedStyle(document.documentElement).getPropertyValue(parts.length ? "--bg" : "--hero-1").trim(); // the bar of a phone browser
   bind(main);
   updateNav(parts);
   closeMenus();
@@ -153,24 +153,15 @@ function updateNav(parts) {
   });
 }
 
-/* ---- header menus */
-const forYouBtn = document.getElementById("for-you-btn");
-const forYouMenu = document.getElementById("for-you-menu");
+/* ---- menu on small screens */
 const menuBtn = document.getElementById("menu-btn");
 const mobileMenu = document.getElementById("mobile-menu");
 
 function closeMenus() {
-  forYouBtn.setAttribute("aria-expanded", "false");
-  forYouMenu.hidden = true;
   menuBtn.setAttribute("aria-expanded", "false");
   mobileMenu.hidden = true;
 }
 
-forYouBtn.addEventListener("click", () => {
-  const open = forYouBtn.getAttribute("aria-expanded") !== "true";
-  forYouBtn.setAttribute("aria-expanded", String(open));
-  forYouMenu.hidden = !open;
-});
 menuBtn.addEventListener("click", () => {
   const open = menuBtn.getAttribute("aria-expanded") !== "true";
   menuBtn.setAttribute("aria-expanded", String(open));
@@ -178,20 +169,9 @@ menuBtn.addEventListener("click", () => {
   if (open) mobileMenu.querySelector("a")?.focus();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape") return;
-  if (forYouBtn.getAttribute("aria-expanded") === "true") {
-    closeMenus();
-    forYouBtn.focus();
-  } else if (menuBtn.getAttribute("aria-expanded") === "true") {
-    closeMenus();
-    menuBtn.focus();
-  }
-});
-document.addEventListener("click", (e) => {
-  if (!e.target.closest(".has-menu")) {
-    forYouBtn.setAttribute("aria-expanded", "false");
-    forYouMenu.hidden = true;
-  }
+  if (e.key !== "Escape" || menuBtn.getAttribute("aria-expanded") !== "true") return;
+  closeMenus();
+  menuBtn.focus();
 });
 
 /* ---- glass header only once content scrolls beneath it */
@@ -212,6 +192,21 @@ document.querySelector(".skip-link")?.addEventListener("click", (e) => {
   e.preventDefault();
   main.focus();
 });
+
+/* ---- a double tap is one wish: when the page has changed by the second tap, that one would press whatever has slid under the finger, so it
+        doesn't count. Pressing the same control twice still does. Safari on a phone calls every tap a first one: there the time between them decides. */
+let tap = { on: null, at: 0, x: 0, y: 0 };
+let byTouch = false;
+window.addEventListener("pointerdown", (e) => (byTouch = e.pointerType === "touch"), true);
+window.addEventListener("click", (e) => {
+  const on = e.target.closest?.("label")?.control || e.target.closest?.("a, button, input, select, textarea, summary");
+  const second = e.detail > 1 || (byTouch && e.timeStamp - tap.at < 400 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 30);
+  if (!second) tap = { on, at: e.timeStamp, x: e.clientX, y: e.clientY };
+  else if (on && on !== tap.on) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+}, true);
 
 subscribe(updateBagCount);
 window.addEventListener("hashchange", () => route());

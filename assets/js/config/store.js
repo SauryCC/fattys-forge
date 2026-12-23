@@ -4,8 +4,16 @@
 
 export const STORE = {
   brand: {
-    name: "Morrow", // placeholder wordmark; no trademark or domain check done
-    tagline: "Custom pet portrait engraving",
+    name: "Fatty’s Forge", // chosen by the owner on 2026-12-22; no trademark or domain check done (docs/open-items.md)
+    tagline: "Custom pet portraits, laser-engraved in metal",
+    // The drawings (mascot, face beside the name, browser icon) come in with tools/brand_art.py. Without them the pages show the name in letters.
+  },
+
+  // Shown next to every price of these engraving styles. Decided by the owner on 2026-12-22 for Relief; Line is still open.
+  // No country and no delivery time: neither has been decided.
+  shipping: {
+    freeTiers: ["relief"],
+    freeLabel: "Free shipping",
   },
 
   // Prototype mode. When `demo` is false and no live catalog is connected, prices are hidden
@@ -42,7 +50,7 @@ export const STORE = {
   policies: {
     processingTime: null,
     shippingMethods: null,
-    shippingRegions: "United States (planned)",
+    shippingRegions: null,
     changesWindow: null,
     returnsForCustomItems: null,
     photoRetention: null,
@@ -52,29 +60,25 @@ export const STORE = {
   },
 
   sampleSpecNote: "Sample spec. Final size and materials are confirmed after sample testing.",
-
-  // Default engraving tier. Tiers themselves are listed in TIERS below.
-  engraving: {
-    tier: "line",
-    description: "Fine-line portrait drawn from your photo, laser-engraved into the metal in one dark tone. Flat, not raised.",
-  },
 };
 
-// The brand cat. Two photos shoppers can try the flow with, plus the name and number on every sample engraving.
+// Fatty, the owner’s cat. Two photos shoppers can try the flow with, plus the name and number on every sample engraving.
 export const SAMPLE = {
   petName: "Fatty", // the owner's cat
   phone: "(206) 555-0148", // 555-01xx numbers are reserved for fictional use
   photo: {
     src: "assets/img/samples/fatty-sample.jpg",
-    label: "Fatty, head tilted",
-    credit: "Photo of Fatty, our brand ambassador.",
-    crop: { cx: 0.492, cy: 0.437, zoom: 1.22 },
+    label: "Fatty, mouth open",
+    credit: "Photo of Fatty.",
+    thumb: "pair-photo", // the same photo as a small picture
+    crop: { cx: 0.5, cy: 0.313, zoom: 1.53 }, // the framing of the finished keychain
   },
   cat: {
     src: "assets/img/samples/fatty-sample-2.jpg",
-    label: "Fatty, facing front",
-    credit: "Photo of Fatty, our brand ambassador.",
-    crop: { cx: 0.497, cy: 0.39, zoom: 1.22 },
+    label: "Fatty, taking a nap",
+    credit: "Photo of Fatty.",
+    thumb: "everyday-nap",
+    crop: { cx: 0.44, cy: 0.42, zoom: 1.5 },
   },
 };
 
@@ -83,12 +87,13 @@ export const SAMPLE = {
 //   tier     only shown for this engraving tier        finish  only shown for this finish
 //   concept  render or composite: labeled "Concept preview" (add a note with `chip`)
 //   real     photo of a finished piece, with the label to show. Only for a tier the piece was really made in.
-//   frame    "stage" = cut-out on the light stage, "night" = whole picture on studio black; default fills the frame
+//   frame    "stage" = cut-out on the light stage; default fills the frame
 //   focus    CSS object-position for pictures the frame crops
 export const PRODUCTS = [
   {
     handle: "portrait-id-tag",
     kind: "bone",
+    tierKind: { relief: "boneRelief" }, // the raised rim of Relief needs room, so the portrait and the name sit a little higher
     axes: ["tier", "finish"],
     defaults: { tier: "line", finish: "gold" },
     title: "Portrait ID Tag",
@@ -99,22 +104,21 @@ export const PRODUCTS = [
     notIncluded: "Collar not included.",
     size: { label: "Bone, about 39 × 24 mm (1.5 × 0.9 in)" },
     needsPhone: true,
-    hasNameFront: true,
     fields: {
       name: { label: "Pet’s name", hint: "Optional. Goes under the portrait.", template: "front.name" },
       phone: { label: "Phone number", hint: "Engraved large on the back.", template: "back.lines.0" },
       line2: { label: "Second line on the back", hint: "Optional, like a second number or “Microchipped”.", template: "back.lines.1" },
     },
     gallery: [
-      { img: "tag-scene-{finish}", tier: "line", concept: true, alt: "{finishName} bone tag with its split ring, engraved with Fatty’s fine-line portrait and name, on dark stone" },
-      { img: "tag-{finish}-front", tier: "line", concept: true, frame: "stage", alt: "Front of the tag, {finishName}: Fatty’s fine-line portrait with the name under it" },
-      { img: "tag-scene-relief", tier: "relief", concept: true, alt: "Gold-tone bone tag with Fatty’s portrait raised in shallow 3D relief, on dark stone" },
+      { img: "tag-scene-relief", tier: "relief", concept: true, alt: "Bone tag in an aged gold tone with its split ring. Fatty’s portrait, the name and the rim stand up from the metal." },
       { img: "tag-relief-gold-front", tier: "relief", concept: true, frame: "stage", alt: "Front of the Relief tag: portrait, name and rim stand up from the metal" },
-      { img: "tag-{finish}-back", concept: true, frame: "stage", alt: "Back of the tag, {finishName}, engraved with the phone number (206) 555-0148" },
+      { img: "tag-relief-gold-back", tier: "relief", concept: true, frame: "stage", alt: "Back of the Relief tag, engraved with the phone number (206) 555-0148" },
+      { img: "relief-macro", tier: "relief", concept: true, chip: "keychain shown", alt: "Close-up of the Relief engraving on a round keychain: every tuft of fur stands up and catches the light" },
+      { img: "tag-scene-{finish}", tier: "line", concept: true, alt: "{finishName} bone tag with its split ring, engraved with Fatty’s fine-line portrait and name" },
+      { img: "tag-{finish}-front", tier: "line", concept: true, frame: "stage", alt: "Front of the tag, {finishName}: Fatty’s fine-line portrait with the name under it" },
+      { img: "tag-{finish}-back", tier: "line", concept: true, frame: "stage", alt: "Back of the tag, {finishName}, engraved with the phone number (206) 555-0148" },
       { img: "collar-gold", tier: "line", finish: "gold", concept: true, chip: "collar not included", alt: "The gold-tone tag hanging from the metal ring of a cherry-red leather collar. Collar not included." },
-      { img: "fatty-wearing", tier: "line", finish: "gold", concept: true, chip: "collar not included", frame: "night", alt: "Fatty wearing a cherry-red collar with the gold-tone tag, shown at about real size. Collar not included." },
-      { img: "fatty-engraving-square", tier: "line", finish: "gold", concept: true, focus: "50% 45%", alt: "Close-up of Fatty’s fine-line portrait on gold tone" },
-      { img: "macro-relief", tier: "relief", concept: true, chip: "keychain shown", focus: "50% 40%", alt: "Close-up of the Relief engraving style on a round keychain: the fur is raised and catches the light" },
+      { img: "line-portrait", tier: "line", finish: "gold", concept: true, alt: "Close-up of Fatty’s fine-line portrait on gold tone" },
     ],
     confirmLabel: "I checked the spelling and the phone number.",
     seoTitle: "Custom Pet Portrait ID Tag",
@@ -122,31 +126,32 @@ export const PRODUCTS = [
   {
     handle: "portrait-keychain",
     kind: "disc",
+    tierKind: { relief: "medal" }, // Relief is made on its own blank: a loop on top, the portrait up to the rim
     axes: ["tier", "finish"],
-    defaults: { tier: "line", finish: "gold" },
+    defaults: { tier: "relief", finish: "gold" }, // decided by the owner on 2026-12-22: the deep engraving is what the shop is about
     title: "Portrait Keychain",
     navLabel: "Keychains",
     wearer: "For you",
     summary: "A round disc with your pet’s portrait, on a large key ring you carry every day.",
     includes: ["Engraved round disc", "Connector ring", "Large key ring"],
-    size: { label: "Round, about 32 mm (1.25 in)" },
+    size: { label: "Round, about 32 mm (1.26 in)" },
     needsPhone: false,
-    hasNameFront: true,
     fields: {
       name: { label: "Name under the portrait", hint: "Optional.", template: "front.name" },
       line1: { label: "Back, line 1", hint: "Optional, like a name or a date.", template: "back.lines.0" },
       line2: { label: "Back, line 2", hint: "Optional short phrase.", template: "back.lines.1" },
     },
     gallery: [
-      { img: "real-keychain", tier: "relief", real: "Real piece · Relief", focus: "50% 33%", alt: "A finished gold-tone Relief keychain held in a hand, with Fatty’s face raised from the metal" },
-      { img: "real-keychain-close", tier: "relief", real: "Real piece · Relief", alt: "Close view of the same finished keychain: eyes, whiskers and fur stand up from the metal" },
-      { img: "keychain-relief-gold", tier: "relief", concept: true, alt: "Gold-tone Relief keychain on a large key ring beside a house key" },
-      { img: "macro-relief", tier: "relief", concept: true, focus: "50% 40%", alt: "Close-up of the Relief engraving: the fur is raised and catches the light" },
-      { img: "disc-relief-gold-front", tier: "relief", concept: true, frame: "stage", alt: "Front of the round Relief piece, with the loop for the connector ring at the top" },
-      { img: "disc-relief-gold-back", tier: "relief", concept: true, frame: "stage", alt: "Back of the round Relief piece engraved with “Fatty” and “Home by six”" },
+      { img: "real-piece", tier: "relief", real: "Real piece · Relief", alt: "A finished gold-tone Relief keychain held in a hand. Fatty’s face with an open mouth is raised from the metal." },
+      { img: "real-piece-close", tier: "relief", real: "Real piece · Relief", alt: "Close view of the same finished keychain: eyes, whiskers and fur stand up from the metal" },
+      { img: "relief-keys", tier: "relief", concept: true, alt: "The Relief keychain on a large key ring beside a house key" },
+      { img: "relief-low", tier: "relief", concept: true, alt: "The Relief keychain seen from just above the table: the face rises above the cut-away background, inside a raised rim" },
+      { img: "relief-macro", tier: "relief", concept: true, alt: "Close-up of the Relief engraving: eyes, nose, whiskers and every tuft of fur catch the light" },
+      { img: "disc-relief-gold-front", tier: "relief", concept: true, frame: "stage", alt: "Front of the Relief keychain, seen straight on, with the loop for the connector ring at the top" },
+      { img: "disc-relief-gold-back", tier: "relief", concept: true, frame: "stage", alt: "Back of the Relief keychain, engraved with “Fatty” and “Home by six”" },
       { img: "keychain-{finish}", tier: "line", concept: true, alt: "{finishName} Line keychain on a large key ring beside a house key" },
-      { img: "disc-{finish}-front", tier: "line", concept: true, frame: "stage", alt: "Front of the round disc, {finishName}: Fatty’s fine-line portrait with the name under it" },
-      { img: "disc-{finish}-back", tier: "line", concept: true, frame: "stage", alt: "Back of the round disc, {finishName}, engraved with “Fatty” and “Home by six”" },
+      { img: "disc-{finish}-front", tier: "line", concept: true, frame: "stage", alt: "Front of the Line keychain, {finishName}: Fatty’s fine-line portrait with the name under it" },
+      { img: "disc-{finish}-back", tier: "line", concept: true, frame: "stage", alt: "Back of the Line keychain, {finishName}, engraved with “Fatty” and “Home by six”" },
       { img: "macro-line", tier: "line", finish: "gold", concept: true, focus: "50% 55%", alt: "Close-up of the Line engraving: flat, dark fine lines on brushed gold tone" },
     ],
     confirmLabel: "I checked the spelling.",
@@ -164,7 +169,6 @@ export const PRODUCTS = [
     includes: ["Engraved round pendant", "Fine metal chain in the length you choose"],
     size: { label: "Round pendant, about 19 mm (0.75 in)" },
     needsPhone: false,
-    hasNameFront: false,
     fields: {
       line1: { label: "Back, line 1", hint: "Optional, like a name.", template: "back.lines.0" },
       line2: { label: "Back, line 2", hint: "Optional, like a year.", template: "back.lines.1" },
@@ -182,15 +186,15 @@ export const PRODUCTS = [
 // Engraving tiers. Adding a tier = one entry here + its variants in the catalog (fixture now,
 // Shopify later). The storefront, options and bag pick it up from config.
 export const TIERS = {
+  relief: {
+    name: "Relief",
+    title: "Deep relief engraving",
+    description: "Your pet’s face, laser-engraved deep into the metal so it stands up in 3D, finished in an aged gold tone.",
+  },
   line: {
     name: "Line",
     title: "Fine-line engraving",
     description: "Your photo redrawn as a fine-line portrait, laser-engraved flat into the metal in one dark tone.",
-  },
-  relief: {
-    name: "Relief",
-    title: "3D relief engraving",
-    description: "Your pet carved into the metal in shallow 3D relief, so fur and features catch the light. Gold tone only.",
   },
 };
 
@@ -204,8 +208,8 @@ export const AXES = {
 };
 
 export const FINISHES = {
-  silver: { name: "Silver tone", swatch: "linear-gradient(135deg,#f6f6f6,#d2d2d1 55%,#a3a2a0)" },
-  gold: { name: "Gold tone", swatch: "linear-gradient(135deg,#f4e5d2,#dcc3a1 55%,#ae8a57)" },
+  silver: { name: "Silver tone", swatch: "linear-gradient(135deg,#fbf9f9,#d9d7d6 55%,#92908e)" },
+  gold: { name: "Gold tone", swatch: "linear-gradient(135deg,#fbd49c,#eebd76 55%,#a47c3c)" },
 };
 
 export const CHAIN_LENGTHS = {

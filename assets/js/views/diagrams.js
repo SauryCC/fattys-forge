@@ -1,39 +1,42 @@
-// Original vector diagrams. Labels are HTML text, not text baked into images.
+// Original vector diagrams. Labels are HTML text, not text baked into images. Their colours are the .dg-* classes in app.css.
 import { html, raw } from "../lib/dom.js";
 import { TEMPLATES } from "../config/templates.js";
+import { templateFor } from "../lib/engraving.js";
+import { outline, hole } from "../lib/shapes.js";
 
+/** How the tag goes on a collar. The split ring really passes through the hole and the collar's ring: in front on one side, behind on the other. */
 export function attachDiagram() {
-  const bone = TEMPLATES.bone.path;
-  const step = (n, art, text) => html`<li class="attach-step"><div class="attach-art" aria-hidden="true">${art}</div><p><span class="step-n">${n}</span>${text}</p></li>`;
-  const tagSmall = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="${bone} M190 64a10 10 0 1 0 20 0a10 10 0 1 0-20 0Z" fill-rule="evenodd" fill="#dfc8ab" stroke="#8a683b" stroke-width="5"/></g>`;
-  const ring = (cx, cy, r, open = false) =>
-    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#7c8287" stroke-width="4"/><circle cx="${cx + 2}" cy="${cy + 1}" r="${r - 3}" fill="none" stroke="#b9bec2" stroke-width="2" ${open ? 'stroke-dasharray="30 8"' : ""}/>`;
-  const collar = `<path d="M6 24c40 18 108 18 148 0v22c-40 18-108 18-148 0z" fill="#a3222e"/><path d="M60 52c0 18 40 18 40 0" fill="none" stroke="#6f767b" stroke-width="5" stroke-linecap="round"/>`;
+  const step = (n, art, text) => html`<li class="attach-step"><div class="attach-art" aria-hidden="true"><svg viewBox="0 0 160 120">${raw(art)}</svg></div><p><span class="step-n">${n}</span>${text}</p></li>`;
+  const { path, hole: h } = TEMPLATES.bone;
+  const wire = (d) => `<path d="${d}" class="dg-steel" stroke-width="4.5"/><path d="${d}" class="dg-steel-light" stroke-width="1.4"/>`;
+  /** A tag of size s hanging on a ring of radius r. (x, y) is the middle of its hole, which is drawn a little larger than on the piece. */
+  const onRing = (x, y, r, s) =>
+    wire(`M${x - r} ${y - r}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0Z`) +
+    `<g transform="translate(${(x - h.cx * s).toFixed(2)} ${(y - h.cy * s).toFixed(2)}) scale(${s})"><path d="${path} ${hole({ hole: { ...h, r: 16 } })}" fill-rule="evenodd" class="dg-gold" stroke-width="${(1.3 / s).toFixed(1)}"/></g>` +
+    wire(`M${x} ${y}A${r} ${r} 0 0 1 ${x - r} ${y - r}`);
+  const collar = `<path d="M65 34c0 30 30 30 30 0" class="dg-steel" stroke-width="4.5"/><path d="M6 8c40 18 108 18 148 0v21c-40 18-108 18-148 0z" class="dg-collar"/>`;
+  const worn = collar + onRing(80, 80, 15, 0.15) + '<path d="M80 56.5C87.5 56.5 95 49 95 40" class="dg-steel" stroke-width="4.5"/>';
   return html`<ol class="attach-steps">
-    ${step(1, html`<svg viewBox="0 0 160 120">${raw(tagSmall(30, 50, 0.25))}${raw(ring(80, 36, 20, true))}</svg>`, "Slide the split ring through the hole in the tag.")}
-    ${step(2, html`<svg viewBox="0 0 160 120">${raw(collar)}${raw(ring(80, 78, 16, true))}${raw(tagSmall(31, 86, 0.245))}</svg>`, "Wind the ring onto the metal ring of the collar.")}
-    ${step(3, html`<svg viewBox="0 0 160 120">${raw(collar)}${raw(ring(80, 72, 14))}${raw(tagSmall(30, 76, 0.25))}<path d="m120 96 8 8 16-18" fill="none" stroke="#1f5b3f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`, "Check that the ring is fully closed and the tag hangs freely.")}
+    ${step(1, onRing(80, 57, 18, 0.24), "Slide the split ring through the hole in the tag.")}
+    ${step(2, `${worn}<path d="M100 46a27 27 0 0 1 7 18M101.5 59.5l5.5 5 4.5-6" class="dg-accent" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`, "Wind the ring onto the metal ring of the collar.")}
+    ${step(3, `${worn}<path d="m118 92 8 8 16-18" class="dg-ok" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`, "Check that the ring is fully closed and the tag hangs freely.")}
   </ol>`;
 }
 
-
-/** Life-size-ish ruler drawing of a piece with mm dimensions. */
-export function sizeDiagram(product) {
-  const t = TEMPLATES[product.kind];
+/** Drawing of a piece with its size in mm. On a piece with a loop the numbers are for the disc. */
+export function sizeDiagram(product, options) {
+  const t = templateFor(product, options);
   const [vw, vh] = t.viewBox;
-  const mm = t.approxMm;
-  const shape = product.kind === "bone" ? `<path d="${t.path}" fill="#eadfd2" stroke="#6b5357" stroke-width="2.5"/>` : `<circle cx="${t.circle.cx}" cy="${t.circle.cy}" r="${t.circle.r}" fill="#eadfd2" stroke="#6b5357" stroke-width="2.5"/>`;
-  const hole = `<circle cx="${t.hole.cx}" cy="${t.hole.cy}" r="${t.hole.r}" fill="#fff" stroke="#6b5357" stroke-width="2"/>`;
-  const x0 = product.kind === "bone" ? 5 : t.circle.cx - t.circle.r;
-  const x1 = product.kind === "bone" ? 395 : t.circle.cx + t.circle.r;
-  const y0 = product.kind === "bone" ? 20 : t.circle.cy - t.circle.r;
-  const y1 = product.kind === "bone" ? 260 : t.circle.cy + t.circle.r;
-  const svg = `<svg viewBox="-40 -40 ${vw + 110} ${vh + 90}" role="img" aria-label="Size drawing: about ${mm[0]} by ${mm[1]} millimeters">
-    ${shape}${hole}
-    <path d="M${x0} ${y1 + 24}H${x1}M${x0} ${y1 + 14}v20M${x1} ${y1 + 14}v20" stroke="#2b1a1c" stroke-width="2.5"/>
-    <path d="M${x1 + 24} ${y0}V${y1}M${x1 + 14} ${y0}h20M${x1 + 14} ${y1}h20" stroke="#2b1a1c" stroke-width="2.5"/>
+  const [w, h] = t.approxMm;
+  const c = t.circle;
+  const [x0, x1, y0, y1] = c ? [c.cx - c.r, c.cx + c.r, c.cy - c.r, c.cy + c.r] : [5, 395, 20, 260];
+  const inch = (mm) => `${mm} mm (${(mm / 25.4).toFixed(2)} in)`;
+  const svg = `<svg viewBox="-40 -40 ${vw + 110} ${vh + 90}" role="img" aria-label="Size drawing: about ${w} by ${h} millimeters">
+    <path d="${outline(t)} ${hole(t)}" fill-rule="evenodd" class="dg-blank" stroke-width="2.5"/>
+    <path d="M${x0} ${y1 + 24}H${x1}M${x0} ${y1 + 14}v20M${x1} ${y1 + 14}v20" class="dg-ink" stroke-width="2.5"/>
+    <path d="M${x1 + 24} ${y0}V${y1}M${x1 + 14} ${y0}h20M${x1 + 14} ${y1}h20" class="dg-ink" stroke-width="2.5"/>
   </svg>`;
-  return html`<figure class="size-diagram">${raw(svg)}<figcaption><span>Width about ${mm[0]} mm (${(mm[0] / 25.4).toFixed(2)} in)</span><span>Height about ${mm[1]} mm (${(mm[1] / 25.4).toFixed(2)} in)</span></figcaption></figure>`;
+  return html`<figure class="size-diagram">${raw(svg)}<figcaption>${c ? html`<span>About ${inch(w)} across${t.tab ? ", plus the loop" : ""}</span>` : html`<span>Width about ${inch(w)}</span><span>Height about ${inch(h)}</span>`}</figcaption></figure>`;
 }
 
 export function chainDiagram(selected) {
@@ -41,12 +44,12 @@ export function chainDiagram(selected) {
   const lines = Object.entries(y)
     .map(([k, yy]) => {
       const on = k === selected;
-      return `<path d="M58 ${yy - 52}C80 ${yy + 6} 160 ${yy + 6} 182 ${yy - 52}" fill="none" stroke="${on ? "#a3222e" : "#b59ea0"}" stroke-width="${on ? 3.5 : 2}" ${on ? "" : 'stroke-dasharray="5 5"'}/><circle cx="120" cy="${yy + 8}" r="${on ? 7 : 5}" fill="${on ? "#c3a06e" : "#dcc9c9"}" stroke="${on ? "#a3222e" : "#b59ea0"}" stroke-width="2"/>`;
+      return `<path d="M58 ${yy - 52}C80 ${yy + 6} 160 ${yy + 6} 182 ${yy - 52}" class="${on ? "dg-accent" : "dg-soft"}" stroke-width="${on ? 3.5 : 2}" ${on ? "" : 'stroke-dasharray="5 5"'}/><circle cx="120" cy="${yy + 8}" r="${on ? 7 : 5}" class="${on ? "dg-accent dg-dot" : "dg-soft dg-dot-off"}" stroke-width="2"/>`;
     })
     .join("");
   const svg = `<svg viewBox="0 0 240 170" aria-hidden="true">
-    <path d="M78 0c-4 30-8 46-30 58C24 70 6 86 0 120M162 0c4 30 8 46 30 58 24 12 42 28 48 62" fill="none" stroke="#6b5357" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M40 72c26 10 52 12 70 8M200 72c-26 10-52 12-70 8" fill="none" stroke="#b59ea0" stroke-width="2" stroke-linecap="round"/>
+    <path d="M78 0c-4 30-8 46-30 58C24 70 6 86 0 120M162 0c4 30 8 46 30 58 24 12 42 28 48 62" class="dg-mid" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M40 72c26 10 52 12 70 8M200 72c-26 10-52 12-70 8" class="dg-soft" stroke-width="2" stroke-linecap="round"/>
     ${lines}
   </svg>`;
   return html`<figure class="chain-diagram">${raw(svg)}<figcaption>

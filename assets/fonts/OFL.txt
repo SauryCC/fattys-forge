@@ -1,9 +1,11 @@
 Copyright 2016-2023 The Inter Project Authors (github.com/rsms/inter)
-Copyright 2020 The Newsreader Project Authors (github.com/productiontype/Newsreader)
+Copyright 2016 The Fredoka Project Authors (github.com/hafontia/Fredoka-One)
+Copyright 2022 The Bagel Fat Project Authors (github.com/JAMO-TYPEFACE/BagelFat)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 The file engrave-inter-semibold.woff2 is a subset of Inter SemiBold.
-The file newsreader-display.woff2 is a subset of Newsreader (display cut, optical size 72, weight 400).
+The file display-fredoka.woff2 is a subset of Fredoka SemiBold (weight 600).
+The file wordmark-bagel.woff2 is a subset of Bagel Fat One.
 
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 

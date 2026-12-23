@@ -1,18 +1,17 @@
 import { html, raw, $, $$, announce } from "../lib/dom.js";
-import { getProduct, findVariant, maxQuantity, reconcile, optionSummary } from "../api/catalog.js";
+import { getProduct, findVariant, maxQuantity, optionState, optionSummary, shippingNote } from "../api/catalog.js";
 import * as cart from "../api/cart.js";
-import { getDraft, setDraftPhoto, changed, resetDraft, startMatchingDraft, matchingKeychainDesign, SAMPLES, owner } from "../state.js";
+import { getDraft, setDraftPhoto, setOption, changed, resetDraft, startMatchingDraft, matchingKeychainDesign, SAMPLES, owner } from "../state.js";
 import { STORE, SAMPLE, AXES } from "../config/store.js";
-import { TEMPLATES } from "../config/templates.js";
-import { optionPickers, priceBlock, ctaLabel } from "./product.js";
+import { optionPickers } from "./product.js";
 import { pieceSVG, describeSide } from "./preview.js";
 import { setFlip } from "./home.js";
 import { ICON, updateBagCount } from "./layout.js";
 import { photoTips } from "./tips.js";
-import { picture, conceptChip, realChip } from "./media.js";
+import { picture, conceptChip, realChip, shipChip } from "./media.js";
 import { chainDiagram } from "./diagrams.js";
-import { money } from "../lib/format.js";
-import { validateDesign, engravingSummary } from "../lib/engraving.js";
+import { measure, money } from "../lib/format.js";
+import { validateDesign, engravingSummary, templateFor } from "../lib/engraving.js";
 import { validateText, normalizePhone, fitLine } from "../lib/validate.js";
 import { intake, PhotoError, sizeWarnings } from "../lib/photo-intake.js";
 import { addPhoto, getPhoto, release } from "../lib/photo-store.js";
@@ -108,7 +107,7 @@ function previewStage(product, d, step) {
   return html`
     <div class="preview-card">
       <div class="flip cz-flip" data-side="${side}" data-preview>
-        ${previewFaces(product, d, { safe: showSafe })}
+        ${previewFaces(product, d, { safe: showSafe, side })}
       </div>
       <div class="seg" role="group" aria-label="Preview side">
         <button type="button" class="seg-btn" aria-pressed="${side === "front"}" data-side-btn="front">Front</button>
@@ -116,25 +115,24 @@ function previewStage(product, d, step) {
       </div>
       <p class="preview-label">${ICON.info} Layout preview only. Engraving detail may vary.</p>
       ${STORE.flags.originalColorsToggle && d.design.photoId && (step === "photo" || step === "personalize")
-        ? html`<label class="switch"><input type="checkbox" data-color-photo ${d.colorPhoto ? "checked" : ""}><span class="switch-ui" aria-hidden="true"></span><span>Show original colors <span class="muted small">The engraving is one dark tone, as shown when this is off</span></span></label>`
+        ? html`<label class="switch"><input type="checkbox" data-color-photo ${d.colorPhoto ? "checked" : ""}><span class="switch-ui" aria-hidden="true"></span><span>Show original colors <span class="muted small">Only to check your photo. The engraving itself has no colors</span></span></label>`
         : ""}
     </div>`;
 }
 
-function previewFaces(product, d, { safe = false } = {}) {
+function previewFaces(product, d, { safe, side }) {
   const front = pieceSVG({ product, design: d.design, side: "front", safeArea: safe, color: d.colorPhoto, label: describeSide(product, d.design, "front") });
   const back = pieceSVG({ product, design: d.design, side: "back", safeArea: safe, label: describeSide(product, d.design, "back") });
-  const side = d.side;
   return html`<div class="flip-inner"><div class="face face-front" aria-hidden="${side !== "front"}">${raw(front)}</div><div class="face face-back" aria-hidden="${side !== "back"}">${raw(back)}</div></div>`;
 }
 
 /* ---- step 1 */
 function finishStep(product, d) {
-  const prices = new Set(product.variants.map((v) => v.price));
+  const prices = new Set(product.variants.filter((v) => v.price != null && v.options.tier === d.design.options.tier).map((v) => v.price));
   return html`
     <form data-cz-options class="stack">${optionPickers(product, d.design.options, { name: "cz" })}</form>
     ${product.optionValues.chain ? html`<div class="detail-card compact" data-chain-diagram>${chainDiagram(d.design.options.chain)}</div>` : ""}
-    <p class="small muted">${prices.size === 1 ? "The price is the same for every finish." : "Prices are shown next to each option."}</p>
+    ${prices.size === 1 ? html`<p class="small muted">The price is the same for every ${product.optionValues.chain ? "finish and chain length" : "finish"}.</p>` : ""}
     ${product.notIncluded ? html`<p class="small"><strong>${product.notIncluded}</strong> Includes ${product.includes.join(" and ").toLowerCase()}.</p>` : html`<p class="small">Includes ${product.includes.join(", ").toLowerCase()}.</p>`}`;
 }
 
@@ -152,14 +150,14 @@ function photoStep(product, d) {
           <label class="btn btn-primary file-btn">Choose Photo<input type="file" accept="image/*,.heic,.heif" class="visually-hidden" data-file></label>
           ${STORE.flags.cameraCaptureButton ? html`<label class="btn btn-secondary file-btn only-touch">${ICON.camera} Take Photo<input type="file" accept="image/*" capture="environment" class="visually-hidden" data-file></label>` : ""}
         </div>
-        <p class="small muted">${cfg.acceptedLabel}, up to ${Math.round(cfg.maxBytes / 1024 / 1024)} MB. <span class="only-fine">You can also drag a photo here.</span></p>
+        <p class="small muted">${cfg.acceptedLabel}, up to ${Math.round(cfg.maxBytes / 1024 / 1024)}&nbsp;MB. <span class="only-fine">You can also drag a photo here.</span></p>
       </div>
       <div class="form-alert" role="alert" data-photo-error hidden></div>
       <div class="samples">
         <p class="small"><strong>No photo handy?</strong> Try the flow with a sample:</p>
         <div class="btn-row">
-          <button type="button" class="sample-btn" data-sample="fatty">${picture("fatty-square", { alt: "", sizes: "52px" })}${SAMPLE.photo.label}</button>
-          <button type="button" class="sample-btn" data-sample="cat">${picture("fatty-portrait", { alt: "", sizes: "52px" })}${SAMPLE.cat.label}</button>
+          <button type="button" class="sample-btn" data-sample="fatty">${picture(SAMPLE.photo.thumb, { alt: "", sizes: "52px" })}${SAMPLE.photo.label}</button>
+          <button type="button" class="sample-btn" data-sample="cat">${picture(SAMPLE.cat.thumb, { alt: "", sizes: "52px" })}${SAMPLE.cat.label}</button>
         </div>
       </div>
       ${photoTips()}
@@ -191,7 +189,7 @@ function photoStep(product, d) {
         <button type="button" class="btn btn-tertiary btn-sm" data-reset-crop>Reset</button>
       </div>
     </div>
-    <p class="photo-meta">${photo.source === "sample" ? html`Sample: ${photo.label}. ` : ""}${photo.originalWidth || photo.width} × ${photo.originalHeight || photo.height} px, ${photo.width > photo.height ? "landscape" : photo.width < photo.height ? "portrait" : "square"}${photo.convertedFrom ? html`, converted from ${photo.convertedFrom}` : ""}.</p>
+    <p class="photo-meta">${photo.source === "sample" ? html`Sample: ${photo.label}. ` : ""}<span class="nb">${photo.originalWidth || photo.width} × ${photo.originalHeight || photo.height} px</span>, ${photo.width > photo.height ? "landscape" : photo.width < photo.height ? "portrait" : "square"}${photo.convertedFrom ? html`, converted from ${photo.convertedFrom}` : ""}.</p>
     ${warn.map((w) => html`<p class="form-warning">${ICON.alert} ${w}</p>`)}
     <div class="form-alert" role="alert" data-photo-error hidden></div>
     <div class="btn-row">
@@ -221,7 +219,9 @@ function personalizeStep(product, d) {
   const isTag = product.kind === "bone";
   const nameOpts = 'autocomplete="off" autocapitalize="words" spellcheck="false"';
   return html`<form class="stack" data-text-form novalidate>
-    ${f.name ? field("name", { ...f.name, optional: true }, t.name, { extra: nameOpts }) : ""}
+    ${f.name && templateFor(product, d.design.options).front.name
+      ? field("name", { ...f.name, optional: true }, t.name, { extra: nameOpts })
+      : product.tierKind ? html`<p class="small muted">On Relief the portrait fills the whole front. A name can go on the back.</p>` : ""}
     ${isTag
       ? html`<fieldset class="opt-group inline">
           <legend>Where should the name go?</legend>
@@ -249,14 +249,14 @@ function personalizeStep(product, d) {
 /** What "See an engraved sample" opens: always the engraving tier that is selected. */
 const ENGRAVED_SAMPLE = {
   line: {
-    img: "fatty-engraving-square",
+    img: "line-portrait",
     alt: "Fatty as a fine-line engraving on gold tone (concept preview)",
     short: "concept preview of Fatty",
     chip: conceptChip(),
-    text: "This shows the flat fine-line style of Line, made from a photo of Fatty, our brand ambassador.",
+    text: "This shows the flat fine-line style of Line, made from a photo of Fatty.",
   },
   relief: {
-    img: "real-keychain-close",
+    img: "real-piece-close",
     alt: "A finished gold-tone Relief keychain with Fatty’s face raised from the metal",
     short: "photo of a finished keychain",
     chip: realChip("Real piece · Relief"),
@@ -286,7 +286,7 @@ function reviewStep(product, d) {
         const label = AXES[key].label;
         return html`<div><dt>${label}</dt><dd><span>${v.name}${key === "tier" ? html` <span class="muted small">(${v.title.replace(/^[A-Z](?=[a-z])/, (ch) => ch.toLowerCase())})</span>` : ""}</span><a href="#/products/${product.handle}/customize/finish" class="edit-link">Edit<span class="visually-hidden"> ${label.toLowerCase()}</span></a></dd></div>`;
       })}
-      <div><dt>Size</dt><dd><span>${product.size.label} <span class="tag-sample">Sample spec</span></span></dd></div>
+      <div><dt>Size</dt><dd><span>${measure(product.size.label)} <span class="tag-sample">Sample spec</span></span></dd></div>
       <div><dt>Photo</dt><dd><span class="with-thumb">${photo ? html`<span class="crop-thumb"><img src="${photo.url}" alt="" style="${cropStyle(photo, des.crop)}"></span> ${photo.source === "sample" ? "Sample photo" : "Your photo"}, cropped as shown` : "None"}</span><a href="#/products/${product.handle}/customize/photo" class="edit-link">Edit<span class="visually-hidden"> photo</span></a></dd></div>
       ${rows.map((r) => html`<div><dt>${r.label}</dt><dd><span>${r.value}</span><a href="#/products/${product.handle}/customize/personalize" class="edit-link">Edit<span class="visually-hidden"> ${r.label.toLowerCase()} text</span></a></dd></div>`)}
       <div><dt>Includes</dt><dd><span>${product.includes.join(", ")}${product.notIncluded ? html`. <strong>${product.notIncluded}</strong>` : ""}</span></dd></div>
@@ -329,7 +329,7 @@ function addedStep(product, d) {
   const line = cart.getLine(d.addedKey);
   const c = cart.getCart();
   return html`
-    <div class="notice notice-ok" role="status">${ICON.check}<div><p><strong>${product.title} added.</strong> ${line ? html`${line.quantity} × ${money(line.unitPrice)}` : ""}</p></div></div>
+    <div class="notice notice-ok" role="status">${ICON.check}<div><p><strong>${product.title} added.</strong> ${line ? html`<span class="nb">${line.quantity} × ${money(line.unitPrice)}</span> ${shipChip(line.design.options.tier)}` : ""}</p></div></div>
     ${product.kind === "bone" && STORE.flags.matchingKeychainOffer && line ? html`<div data-offer>${offerMarkup(line.design)}</div>` : ""}
     <div class="btn-row stack-sm">
       <a class="btn btn-primary" href="#/bag">View Bag (${c.item_count})</a>
@@ -339,10 +339,10 @@ function addedStep(product, d) {
 
 export function offerMarkup(tagDesign, state = {}) {
   const key = getProduct("portrait-keychain");
-  const finish = state.finish || tagDesign.options.finish;
   const includeName = state.includeName ?? !!(tagDesign.text.name || "").trim();
-  const preview = matchingKeychainDesign(tagDesign, { finish, includeName });
+  const preview = matchingKeychainDesign(tagDesign, { finish: state.finish, includeName });
   const price = findVariant(key, preview.options)?.price;
+  const finishes = key.optionValues.finish.filter((f) => optionState(key, { tier: preview.options.tier }, "finish", f.id).available);
   const name = (tagDesign.text.name || "").trim();
   if (state.added) {
     return html`<div class="offer offer-done" role="status">${ICON.check}<p><strong>Matching keychain added.</strong> Same photo, no phone number.</p></div>`;
@@ -351,17 +351,20 @@ export function offerMarkup(tagDesign, state = {}) {
     <div class="offer-art">${raw(pieceSVG({ product: key, design: preview, side: "front", label: "Layout preview of the matching keychain front" }))}</div>
     <div class="offer-body">
       <h2 id="offer-h">Add a matching keychain?</h2>
+      <p class="offer-opts">${optionSummary(key, preview.options)}</p>
       <p>The same face, on your keys. We reuse this photo and fit it to the round disc. Your phone number isn’t added.</p>
-      <fieldset class="opt-group inline">
+      ${finishes.length > 1
+        ? html`<fieldset class="opt-group inline">
         <legend class="visually-hidden">Keychain finish</legend>
         <div class="chips">
-          ${key.optionValues.finish.map(
-            (f) => html`<label class="choice"><input type="radio" name="offer-finish" value="${f.id}" ${f.id === finish ? "checked" : ""} data-offer-finish> <span class="swatch-dot sm" style="background:${f.swatch}" aria-hidden="true"></span><span>${f.name}</span></label>`
+          ${finishes.map(
+            (f) => html`<label class="choice"><input type="radio" name="offer-finish" value="${f.id}" ${f.id === preview.options.finish ? "checked" : ""} data-offer-finish> <span class="swatch-dot sm" style="background:${f.swatch}" aria-hidden="true"></span><span>${f.name}</span></label>`
           )}
         </div>
-      </fieldset>
-      ${name ? html`<label class="check"><input type="checkbox" data-offer-name ${includeName ? "checked" : ""}> <span>Engrave “${name}” under the portrait</span></label>` : ""}
-      <p class="offer-price"><strong>+ ${money(price)}</strong> ${STORE.mode.demo ? html`<span class="demo-label">${STORE.mode.demoLabel}</span>` : ""}</p>
+      </fieldset>`
+        : ""}
+      ${name ? html`<label class="check"><input type="checkbox" data-offer-name ${includeName ? "checked" : ""}> <span>Engrave “${name}” ${templateFor(key, preview.options).front.name ? "under the portrait" : "on the back"}</span></label>` : ""}
+      <p class="offer-price"><strong>+ ${money(price)}</strong> ${shipChip(preview.options.tier)} ${STORE.mode.demo ? html`<span class="demo-label">${STORE.mode.demoLabel}</span>` : ""}</p>
       <p class="small muted">Layout preview only. Engraving detail may vary.</p>
       <div class="btn-row">
         <button type="button" class="btn btn-primary" data-offer-add>Add Matching Keychain</button>
@@ -429,6 +432,9 @@ export function bindOffer(container, tagLineKey, { onDone, navigate } = {}) {
 }
 
 /* ---- bottom bar */
+/** The small line under the price: how it adds up, free shipping where it applies, and that it is a demo. */
+const barSub = (price, qty, tier) => [qty > 1 ? `${qty} × ${money(price)}` : STORE.mode.demo ? "Demo price" : "", shippingNote(tier)].filter(Boolean).map((s) => s.replaceAll(" ", "\u00a0")).join(" · ");
+
 function bar(product, d, idx) {
   const des = d.design;
   const price = unitPrice(product, des);
@@ -444,7 +450,7 @@ function bar(product, d, idx) {
     <div class="wrap bar-row">
       <div class="bar-price">
         <span class="bar-amount" data-bar-amount>${price == null ? "—" : money(price * qty)}</span>
-        <span class="bar-sub">${qty > 1 ? `${qty} × ${money(price)}` : STORE.mode.demo ? "Demo price" : ""}</span>
+        <span class="bar-sub">${barSub(price, qty, des.options.tier)}</span>
       </div>
       <div class="bar-actions">
         <a class="btn btn-secondary" href="${backHref}">${idx === 0 && editing ? "Cancel" : "Back"}</a>
@@ -466,7 +472,7 @@ export function bindCustomizer(root, handle, ctx) {
   // preview side + original colors
   const refreshPreview = () => {
     const box = $("[data-preview]", root);
-    if (box) box.innerHTML = previewFaces(product, d, { safe: step === "photo" || step === "personalize" }).s;
+    if (box) box.innerHTML = previewFaces(product, d, { safe: step === "photo" || step === "personalize", side: box.dataset.side }).s;
     const mini = $("[data-mini]", root);
     if (mini) mini.innerHTML = pieceSVG({ product, design: d.design, side: "front", color: d.colorPhoto });
   };
@@ -486,8 +492,7 @@ export function bindCustomizer(root, handle, ctx) {
   $("[data-cz-options]", root)?.addEventListener("change", (e) => {
     const input = e.target.closest("[data-opt]");
     if (!input) return;
-    d.design.options = reconcile(product, { ...d.design.options, [input.dataset.opt]: input.value }, input.dataset.opt);
-    changed(d);
+    setOption(d, product, input.dataset.opt, input.value);
     $("[data-cz-options]", root).innerHTML = optionPickers(product, d.design.options, { name: "cz" }).s;
     const cd = $("[data-chain-diagram]", root);
     if (cd) cd.innerHTML = chainDiagram(d.design.options.chain).s;
@@ -658,7 +663,7 @@ export function bindCustomizer(root, handle, ctx) {
   // step 3: text fields with live fit + validation
   const form = $("[data-text-form]", root);
   const touched = d.touched;
-  const tpl = TEMPLATES[product.kind];
+  const tpl = templateFor(product, d.design.options);
   const lineFor = (key) => {
     const t = d.design.text;
     if (product.kind === "bone") {
@@ -858,7 +863,7 @@ export function bindCustomizer(root, handle, ctx) {
     const qty = step === "review" ? d.qty || 1 : 1;
     amt.textContent = price == null ? "—" : money(price * qty);
     const sub = amt.nextElementSibling;
-    sub.textContent = qty > 1 ? `${qty} × ${money(price)}` : STORE.mode.demo ? "Demo price" : "";
+    sub.textContent = barSub(price, qty, d.design.options.tier);
   }
 
   keyboardAware(root);
@@ -912,4 +917,3 @@ export function takeFlash() {
   return m;
 }
 
-export { ctaLabel, priceBlock };

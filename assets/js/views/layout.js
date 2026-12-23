@@ -1,12 +1,12 @@
 import { html } from "../lib/dom.js";
-import { STORE } from "../config/store.js";
+import { STORE, PRODUCTS } from "../config/store.js";
 import { getCart } from "../api/cart.js";
+import { hasPicture, picture } from "./media.js";
 
 export const ICON = {
   bag: html`<svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M6 8h12l-1 12H7L6 8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>`,
   menu: html`<svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`,
   close: html`<svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-  chevron: html`<svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon-sm"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   check: html`<svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   info: html`<svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon-sm"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`,
   alert: html`<svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon-sm"><path d="M12 3.5 2.8 19.5h18.4L12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10v4.5M12 17v.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`,
@@ -18,6 +18,12 @@ export const ICON = {
   photo: html`<svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon-sm"><rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m4 17 5-5 4 4 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="15.5" cy="9.5" r="1.5" fill="currentColor"/></svg>`,
 };
 
+/** The small drawing beside the shop’s name. Nothing until there is an approved one. */
+const mark = () => (hasPicture("mark") ? picture("mark", { alt: "", sizes: "40px" }) : "");
+
+/** The shop’s pages in the order they are offered: the keychain leads. */
+const SHOP = ["portrait-keychain", "portrait-necklace", "portrait-id-tag"].map((handle) => [`#/products/${handle}`, PRODUCTS.find((p) => p.handle === handle).navLabel]);
+
 export function protoBar() {
   return html`<div class="proto-bar" role="note">
     <div class="wrap"><strong>Prototype</strong><span aria-hidden="true">·</span><span>${STORE.mode.demoLabel}</span><span aria-hidden="true" class="hide-sm">·</span><span class="hide-sm">Photos stay on this device</span></div>
@@ -27,18 +33,11 @@ export function protoBar() {
 export function header() {
   return html`<header class="site-header" id="site-header">
     <div class="wrap header-row">
-      <a class="wordmark" href="#/" aria-label="${STORE.brand.name} home">${STORE.brand.name}</a>
+      <a class="wordmark" href="#/" aria-label="${STORE.brand.name} home">${mark()}${STORE.brand.name}</a>
       <nav class="primary-nav" aria-label="Main">
         <ul>
-          <li><a href="#/products/portrait-id-tag" data-nav="tag">Pet ID Tags</a></li>
-          <li class="has-menu">
-            <button type="button" class="nav-disclosure" aria-expanded="false" aria-controls="for-you-menu" id="for-you-btn">For You ${ICON.chevron}</button>
-            <ul class="submenu" id="for-you-menu" hidden>
-              <li><a href="#/products/portrait-keychain">Keychains</a></li>
-              <li><a href="#/products/portrait-necklace">Necklaces</a></li>
-            </ul>
-          </li>
-          <li><a href="#/how-it-works" data-nav="how">How It Works</a></li>
+          ${SHOP.map(([to, text]) => html`<li><a href="${to}">${text}</a></li>`)}
+          <li><a href="#/how-it-works">How It Works</a></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -49,10 +48,7 @@ export function header() {
     <div class="mobile-menu" id="mobile-menu" hidden>
       <nav aria-label="Main, mobile" class="wrap">
         <ul>
-          <li><a href="#/products/portrait-id-tag">Pet ID Tags</a></li>
-          <li class="mm-group">For You</li>
-          <li><a href="#/products/portrait-keychain" class="mm-sub">Keychains</a></li>
-          <li><a href="#/products/portrait-necklace" class="mm-sub">Necklaces</a></li>
+          ${SHOP.map(([to, text]) => html`<li><a href="${to}">${text}</a></li>`)}
           <li><a href="#/how-it-works">How It Works</a></li>
           <li><a href="#/help">Help</a></li>
         </ul>
@@ -65,15 +61,13 @@ export function footer() {
   return html`<footer class="site-footer">
     <div class="wrap footer-grid">
       <div>
-        <p class="wordmark wordmark-sm">${STORE.brand.name}</p>
+        <p class="wordmark wordmark-sm">${mark()}${STORE.brand.name}</p>
         <p class="muted small">Prototype for internal review. Not an operating store: no orders are created and no payments are taken.</p>
       </div>
       <nav aria-label="Shop">
         <h2 class="footer-h">Shop</h2>
         <ul>
-          <li><a href="#/products/portrait-id-tag">Pet ID Tags</a></li>
-          <li><a href="#/products/portrait-keychain">Keychains</a></li>
-          <li><a href="#/products/portrait-necklace">Necklaces</a></li>
+          ${SHOP.map(([to, text]) => html`<li><a href="${to}">${text}</a></li>`)}
         </ul>
       </nav>
       <nav aria-label="Help">

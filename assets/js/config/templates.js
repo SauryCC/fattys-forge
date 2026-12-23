@@ -1,6 +1,6 @@
 // Engraving templates. 10 units = 1 mm. Candidate dimensions pending sample testing.
 // Source of truth: tools/templates.json (+ tools/shapes.json for the bone outline).
-// tests/unit/templates.test.mjs fails if the two drift apart.
+// tests/unit/core.test.mjs fails if the two drift apart.
 export const TEMPLATES = {
  "bone": {
   "viewBox": [
@@ -128,6 +128,57 @@ export const TEMPLATES = {
    ]
   }
  },
+ "medal": {
+  "rim": 11,
+  "viewBox": [
+   340,
+   380
+  ],
+  "approxMm": [
+   32,
+   32
+  ],
+  "circle": {
+   "cx": 170,
+   "cy": 210,
+   "r": 160
+  },
+  "tab": {
+   "cx": 170,
+   "cy": 32,
+   "r": 27
+  },
+  "hole": {
+   "cx": 170,
+   "cy": 31,
+   "r": 14.5
+  },
+  "front": {
+   "portrait": {
+    "cx": 170,
+    "cy": 210,
+    "r": 148
+   }
+  },
+  "back": {
+   "lines": [
+    {
+     "x": 170,
+     "baseline": 202,
+     "fontSize": 30,
+     "maxWidth": 250,
+     "letterSpacing": 0.02
+    },
+    {
+     "x": 170,
+     "baseline": 248,
+     "fontSize": 30,
+     "maxWidth": 250,
+     "letterSpacing": 0.02
+    }
+   ]
+  }
+ },
  "pendant": {
   "viewBox": [
    200,
@@ -173,4 +224,11 @@ export const TEMPLATES = {
    ]
   }
  }
+};
+
+// The same bone for Relief. Its raised rim takes up room, so the portrait sits higher and the name is higher and a little smaller.
+TEMPLATES.boneRelief = {
+  ...TEMPLATES.bone,
+  rim: 8.5,
+  front: { portrait: { cx: 200, cy: 143, r: 56 }, name: { x: 200, baseline: 224, fontSize: 25, maxWidth: 196, letterSpacing: 0.06 } },
 };

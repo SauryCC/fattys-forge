@@ -41,6 +41,11 @@ export function tierPrice(product, tier) {
   return prices.length ? Math.min(...prices) : null;
 }
 
+/** What to write next to the price of an engraving style: "Free shipping", or nothing. */
+export function shippingNote(tier) {
+  return STORE.shipping.freeTiers.includes(tier) ? STORE.shipping.freeLabel : "";
+}
+
 export function findVariant(product, options) {
   return product.variants.find((v) => Object.entries(v.options).every(([k, val]) => options[k] === val)) || null;
 }

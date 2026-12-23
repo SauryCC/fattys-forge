@@ -1,6 +1,7 @@
 import { html, raw, $, $$, announce } from "../lib/dom.js";
 import * as cart from "../api/cart.js";
-import { getProduct, optionSummary } from "../api/catalog.js";
+import { getProduct, optionSummary, shippingNote } from "../api/catalog.js";
+import { shipChip } from "./media.js";
 import { money } from "../lib/format.js";
 import { STORE } from "../config/store.js";
 import { pieceSVG, describeSide } from "./preview.js";
@@ -22,6 +23,14 @@ function relationText(line, items) {
   return html`<p class="relation">Uses the same photo as a tag you removed. This keychain is unchanged.</p>`;
 }
 
+/** Shipping and tax for what is in the bag. Free for some engraving styles, not decided for the others, and nothing is made up. */
+function shippingRows(items) {
+  const free = items.filter((l) => shippingNote(l.design.options.tier)).length;
+  const said = free === items.length ? "Free" : free ? html`<span class="nb">Free for Relief.</span> <span class="nb">Not set yet for Line</span>` : "Not set yet";
+  return html`<div><dt>Shipping</dt><dd data-shipping>${said}</dd></div>
+          <div><dt>Tax</dt><dd>Not calculated in this demo</dd></div>`;
+}
+
 export function renderBag() {
   const c = cart.getCart();
   const flash = takeFlash();
@@ -31,9 +40,9 @@ export function renderBag() {
       ${c.canUndo ? undoBar(c) : ""}
       <p class="lede">Start with a photo of your pet. You’ll see both sides before anything goes in your bag.</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="#/products/portrait-id-tag">Shop Pet ID Tags</a>
-        <a class="btn btn-secondary" href="#/products/portrait-keychain">Shop Keychains</a>
+        <a class="btn btn-primary" href="#/products/portrait-keychain">Shop Keychains</a>
         <a class="btn btn-secondary" href="#/products/portrait-necklace">Shop Necklaces</a>
+        <a class="btn btn-secondary" href="#/products/portrait-id-tag">Shop Pet ID Tags</a>
       </div>
     </div>`;
   }
@@ -51,7 +60,7 @@ export function renderBag() {
         <dl>
           <div><dt>Items</dt><dd>${c.item_count}</dd></div>
           <div><dt>Subtotal</dt><dd data-subtotal>${money(c.total_price)}</dd></div>
-          <div><dt>Shipping and tax</dt><dd>Not calculated in this demo</dd></div>
+          ${shippingRows(c.items)}
         </dl>
         ${STORE.mode.demo ? html`<p class="demo-label block">${STORE.mode.demoLabel}</p>` : ""}
         <a class="btn btn-primary btn-block" href="#/bag/review">Review Demo Order</a>
@@ -81,7 +90,7 @@ function lineMarkup(l, items) {
       <div class="line-controls">
         <span class="visually-hidden" id="q-${l.key}">Quantity for ${l.title}</span>
         ${qtyStepper(l.key, l.quantity, `q-${l.key}`)}
-        <span class="unit small muted">${money(l.unitPrice)} each</span>
+        <span class="unit small muted">${money(l.unitPrice)} each</span>${shipChip(l.design.options.tier)}
       </div>
       <div class="line-actions">
         <button type="button" class="text-link as-link" data-view="${l.key}">View Both Sides</button>
@@ -177,10 +186,10 @@ function openViewer(key) {
 export function renderReviewOrder(ctx) {
   const c = cart.getCart();
   if (!c.items.length) {
-    return html`<div class="wrap narrow"><h1 tabindex="-1">Nothing to review</h1><p>Your bag is empty.</p><a class="btn btn-primary" href="#/products/portrait-id-tag">Shop Pet ID Tags</a></div>`;
+    return html`<div class="wrap narrow plain"><h1 tabindex="-1">Nothing to review</h1><p>Your bag is empty.</p><a class="btn btn-primary" href="#/products/portrait-keychain">Shop Keychains</a></div>`;
   }
   const result = ctx.demoResult;
-  return html`<div class="wrap narrow review-order">
+  return html`<div class="wrap narrow plain review-order">
     <p class="eyebrow">Demo</p>
     <h1 tabindex="-1">Review demo order</h1>
     <p class="lede">Check every item one last time. This is a prototype: nothing is sent, charged or made.</p>
@@ -194,7 +203,7 @@ export function renderReviewOrder(ctx) {
           </div>
           <div>
             <h2 class="line-title">${l.title}</h2>
-            <p class="line-opts">${optionText(l)} · Qty ${l.quantity} · ${money(l.unitPrice)} each</p>
+            <p class="line-opts">${optionText(l)} · Qty ${l.quantity} · ${money(l.unitPrice)} each ${shipChip(l.design.options.tier)}</p>
             <dl class="line-eng">${engravingSummary(product, l.design).map((r) => html`<div><dt>${r.label}</dt><dd>${r.value}</dd></div>`)}</dl>
             <p class="line-total">${money(l.linePrice)}</p>
           </div>
@@ -203,7 +212,7 @@ export function renderReviewOrder(ctx) {
     </ol>
     <dl class="totals">
       <div><dt>Subtotal</dt><dd>${money(c.total_price)}</dd></div>
-      <div><dt>Shipping and tax</dt><dd>Not calculated in this demo</dd></div>
+      ${shippingRows(c.items)}
     </dl>
     ${STORE.mode.demo ? html`<p class="demo-label block">${STORE.mode.demoLabel}</p>` : ""}
     <div class="btn-row">

@@ -1,5 +1,5 @@
 // Analytics hooks without personal data. No third-party tracker is loaded in the prototype.
-// Events go to an in-memory log (window.__morrowEvents) and a DOM event, so a real
+// Events go to an in-memory log (window.__shopEvents) and a DOM event, so a real
 // analytics adapter can subscribe later. Parameters outside the allowlist are dropped,
 // which keeps names, phone numbers, photos, file names and URLs out of analytics.
 
@@ -19,8 +19,8 @@ export function track(name, params = {}) {
   const entry = { event: name, ...clean };
   eventLog.push(entry);
   if (typeof window !== "undefined") {
-    window.__morrowEvents = eventLog;
-    window.dispatchEvent(new CustomEvent("morrow:track", { detail: entry }));
+    window.__shopEvents = eventLog;
+    window.dispatchEvent(new CustomEvent("shop:track", { detail: entry }));
   }
   return entry;
 }

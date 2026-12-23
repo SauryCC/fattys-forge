@@ -2,8 +2,9 @@
 import { TEMPLATES } from "../config/templates.js";
 import { normalizePhone, validateText } from "./validate.js";
 
-export function templateFor(product) {
-  return TEMPLATES[product.kind];
+/** The blank a design is engraved on. Relief has its own: a raised rim, and on the keychain a loop on top and the portrait up to the rim, so no name on the front. */
+export function templateFor(product, options) {
+  return TEMPLATES[product.tierKind?.[options?.tier] || product.kind];
 }
 
 export function emptyText() {
@@ -23,7 +24,7 @@ export function engravingFor(product, design) {
     };
   }
   if (product.kind === "disc") {
-    return { front: { name }, back: { lines: [(t.line1 || "").trim(), (t.line2 || "").trim()] } };
+    return { front: { name: templateFor(product, design.options).front.name ? name : "" }, back: { lines: [(t.line1 || "").trim(), (t.line2 || "").trim()] } };
   }
   return { front: { name: "" }, back: { lines: [(t.line1 || "").trim(), (t.line2 || "").trim()] } };
 }
@@ -33,7 +34,7 @@ export function engravingFor(product, design) {
  * `photoRequired` is false only for a text-only tag (feature flag).
  */
 export function validateDesign(product, design, { photoRequired = true } = {}) {
-  const tpl = templateFor(product);
+  const tpl = templateFor(product, design.options);
   const t = design.text || emptyText();
   const errors = {};
   const notes = {};
@@ -61,7 +62,7 @@ export function validateDesign(product, design, { photoRequired = true } = {}) {
       if (l2.error) errors.line2 = l2.error;
     }
   } else {
-    if (product.kind === "disc") {
+    if (tpl.front.name) {
       const v = validateText(t.name, tpl.front.name, { kind: "name", label: "The name" });
       if (v.error) errors.name = v.error;
     }

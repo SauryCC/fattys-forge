@@ -10,12 +10,12 @@ export const DEMO_FIXTURE = {
   variants: [
     { id: "demo-tag-line-silver", product: "portrait-id-tag", options: { tier: "line", finish: "silver" }, price: 3400, available: true },
     { id: "demo-tag-line-gold", product: "portrait-id-tag", options: { tier: "line", finish: "gold" }, price: 3400, available: true },
-    { id: "demo-tag-relief-gold", product: "portrait-id-tag", options: { tier: "relief", finish: "gold" }, price: 2000, available: true },
+    { id: "demo-tag-relief-gold", product: "portrait-id-tag", options: { tier: "relief", finish: "gold" }, price: 5000, available: true },
     { id: "demo-tag-relief-silver", product: "portrait-id-tag", options: { tier: "relief", finish: "silver" }, price: null, available: false, unavailableReason: RELIEF_GOLD_ONLY },
 
     { id: "demo-key-line-silver", product: "portrait-keychain", options: { tier: "line", finish: "silver" }, price: 3200, available: true },
     { id: "demo-key-line-gold", product: "portrait-keychain", options: { tier: "line", finish: "gold" }, price: 3200, available: true },
-    { id: "demo-key-relief-gold", product: "portrait-keychain", options: { tier: "relief", finish: "gold" }, price: 2000, available: true },
+    { id: "demo-key-relief-gold", product: "portrait-keychain", options: { tier: "relief", finish: "gold" }, price: 5000, available: true },
     { id: "demo-key-relief-silver", product: "portrait-keychain", options: { tier: "relief", finish: "silver" }, price: null, available: false, unavailableReason: RELIEF_GOLD_ONLY },
 
     { id: "demo-neck-line-silver-16", product: "portrait-necklace", options: { tier: "line", finish: "silver", chain: "16in" }, price: 4600, available: true },
