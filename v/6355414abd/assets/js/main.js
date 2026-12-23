@@ -209,14 +209,17 @@ document.querySelector(".skip-link")?.addEventListener("click", (e) => {
 });
 
 /* ---- a double tap is one wish: when the page has changed by the second tap, that one would press whatever has slid under the finger, so it
-        doesn't count. Pressing the same control twice still does. Safari on a phone calls every tap a first one: there the time between them decides. */
+        doesn't count. Pressing the same control twice still does. Safari on a phone calls every tap a first one: there the time between them decides.
+        It has to be the time of the touches. Safari stamps a click when it gets round to it, which on a slow phone is long after the finger. */
 let tap = { on: null, at: 0, x: 0, y: 0 };
-let byTouch = false;
-window.addEventListener("pointerdown", (e) => (byTouch = e.pointerType === "touch"), true);
+let byTouch = false, touched = null;
+window.addEventListener("pointerdown", (e) => { byTouch = e.pointerType === "touch"; touched = byTouch ? e.timeStamp : null; }, true);
 window.addEventListener("click", (e) => {
   const on = e.target.closest?.("label")?.control || e.target.closest?.("a, button, input, select, textarea, summary");
-  const second = e.detail > 1 || (byTouch && e.timeStamp - tap.at < 400 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 30);
-  if (!second) tap = { on, at: e.timeStamp, x: e.clientX, y: e.clientY };
+  const at = touched ?? e.timeStamp; // no touch before it: a key, or a screen reader
+  touched = null;
+  const second = e.detail > 1 || (byTouch && at - tap.at < 400 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 30);
+  if (!second) tap = { on, at, x: e.clientX, y: e.clientY };
   else if (on && on !== tap.on) {
     e.preventDefault();
     e.stopImmediatePropagation();
