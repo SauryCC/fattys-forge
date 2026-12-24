@@ -7,7 +7,15 @@ export const TURN = { count: 32, widths: [480, 840, 1260], w: 1260, h: 1665 };
 /** The size for a place this many dots wide. All 32 are loaded, so a step up waits until the smaller one is clearly too soft.
     A phone never gets there: the turn is at most 420 px wide there, 840 dots. */
 export const turnWidth = (dots) => TURN.widths[dots > 960 ? 2 : dots > 620 ? 1 : 0];
-export const turnFile = (i, width) => `v/1f97df22d6/assets/img/turn/${String(i).padStart(2, "0")}-${width}.webp`;
+export const turnFile = (i, width) => `v/bc3e80608d/assets/img/turn/${String(i).padStart(2, "0")}-${width}.webp`;
+
+/** The promo film (tools/film_web.py): a wide one, and a tall one for phones held upright. */
+export const FILM = { seconds: 32, wideFrom: "(min-width: 768px)", files: ["film-wide.mp4", "film-tall.mp4", "cover-wide-800.webp", "cover-wide-1600.webp", "cover-tall-720.webp"] };
+export const filmFile = (name) => `v/bc3e80608d/assets/img/film/${name}`;
+
+/** Nothing to see, in the shape of the film. Without a poster Chrome lays dark gray over the cover until the film has loaded.
+    With one of another shape Safari's engine plays the film in that shape, small and between black bars. */
+export const clearPoster = (w, h) => `data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27${w}%27 height=%27${h}%27/%3E`;
 
 const clamp01 = (n) => Math.min(1, Math.max(0, n));
 const MID = 0.64; // it swings between 0.28, well to the side but still in the light, and 1, nearly straight on; by hand it goes on to the edge
@@ -88,7 +96,45 @@ function bindSpin(scene) {
   else window.addEventListener("load", start, { once: true });
 }
 
+/** The film plays without sound while it is on the screen. Sound only comes when the visitor asks for it. Nothing of it is loaded before. */
+function bindFilm(scene, root, calm) {
+  const video = $("video", scene), sound = $("[data-film-sound]", scene);
+  if (!matchMedia(FILM.wideFrom).matches) video.poster = clearPoster(9, 16);
+  let byUs = false, stopped = false; // stopped: the visitor pressed pause, so it doesn't start again by itself
+  const withSound = () => {
+    video.muted = false;
+    video.currentTime = 0;
+    video.play().catch(() => { /* the film's own controls are there */ });
+  };
+  sound.hidden = false;
+  sound.addEventListener("click", withSound);
+  $$("[data-watch]", root).forEach((link) => link.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    withSound(); // first, while the browser still counts it as an answer to the click
+    const there = () => scene.scrollIntoView({ block: "center", behavior: "instant" });
+    there();
+    requestAnimationFrame(() => requestAnimationFrame(there)); // the sections in between are only laid out on approach
+    video.focus({ preventScroll: true });
+  }));
+  if (calm || !("IntersectionObserver" in window)) return;
+  video.addEventListener("pause", () => { if (!byUs && !video.ended) stopped = true; byUs = false; });
+  video.addEventListener("play", () => { stopped = false; });
+  new IntersectionObserver((seen) => {
+    const part = seen.at(-1).intersectionRatio;
+    if (part >= 0.5 && video.paused && !video.ended && !stopped) {
+      if (!video.currentTime) video.muted = true;
+      video.play().catch(() => { /* not allowed to start by itself: the cover and the controls stay */ });
+    } else if (part === 0 && !video.paused) {
+      byUs = true;
+      video.pause();
+    }
+  }, { threshold: [0, 0.5] }).observe($(".film-frame", scene));
+}
+
 export function bindScenes(root) {
-  if (prefersReducedMotion() || navigator.connection?.saveData || !("IntersectionObserver" in window)) return;
+  const calm = prefersReducedMotion() || !!navigator.connection?.saveData;
+  $$("[data-film]", root).forEach((scene) => bindFilm(scene, root, calm));
+  if (calm || !("IntersectionObserver" in window)) return;
   $$("[data-spin]", root).forEach(bindSpin);
 }

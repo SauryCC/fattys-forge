@@ -3,7 +3,7 @@ import { picture, hasPicture, conceptChip, realChip, priceLine } from "./media.j
 import { getProduct, tierPrice } from "../api/catalog.js";
 import { STORE } from "../config/store.js";
 import { getDraft, setOption } from "../state.js";
-import { bindScenes } from "./scenes.js";
+import { bindScenes, clearPoster, FILM, filmFile } from "./scenes.js";
 
 /** Turn the customizer’s preview to its front or back. */
 export function setFlip(flip, side) {
@@ -67,7 +67,7 @@ export function renderHome() {
           ${priceLine(relief, "relief")}
           <div class="cta-row">
             ${customizeRelief("Customize Your Keychain")}
-            <a class="more" href="#/how-it-works">See how it works</a>
+            <a class="more" href="#film" data-watch>Watch the film</a>
           </div>
         </div>
       </div>
@@ -90,6 +90,28 @@ export function renderHome() {
         </div>
         <ul class="one-list">${ONE.map(([t, d]) => html`<li><h3>${t}</h3><p>${d}</p></li>`)}</ul>
       </div>
+    </div>
+  </section>
+
+  <section class="band film" id="film" aria-labelledby="film-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="film-title">${STORE.brand.name} in ${FILM.seconds} seconds.</h2>
+        <p>Your photo, the artwork, the keychain on your keys.</p>
+      </div>
+      <figure data-film>
+        <div class="film-frame">
+          <picture>
+            <source type="image/webp" media="${FILM.wideFrom}" srcset="${filmFile("cover-wide-800.webp")} 800w, ${filmFile("cover-wide-1600.webp")} 1600w" sizes="(min-width: 1440px) 1360px, 94vw">
+            <img src="${filmFile("cover-tall-720.webp")}" width="720" height="1280" alt="" loading="lazy" decoding="async">
+          </picture>
+          <video controls playsinline preload="none" poster="${clearPoster(16, 9)}" aria-label="Film, ${FILM.seconds} seconds, music and no speech: a cat’s photo becomes engraving artwork, then a finished gold-tone Relief keychain">
+            <source src="${filmFile("film-wide.mp4")}" type="video/mp4" media="${FILM.wideFrom}">
+            <source src="${filmFile("film-tall.mp4")}" type="video/mp4">
+          </video>
+        </div>
+        <figcaption><button class="more" type="button" data-film-sound hidden>Play with sound</button><span class="disclosure">${conceptChip()} Scenes with this label are 3D renders, not photos.</span></figcaption>
+      </figure>
     </div>
   </section>
 

@@ -81,8 +81,8 @@ export const SAMPLE = {
   petName: "Fatty", // the owner's cat
   phone: "(206) 555-0148", // 555-01xx numbers are reserved for fictional use
   photo: {
-    src: "v/1f97df22d6/assets/img/samples/fatty-sample.jpg",
-    art: "v/1f97df22d6/assets/img/samples/fatty-sample-artwork.webp", // the owner's drawing in the same frame (scripts/sample_artwork.py): the previews engrave this
+    src: "v/bc3e80608d/assets/img/samples/fatty-sample.jpg",
+    art: "v/bc3e80608d/assets/img/samples/fatty-sample-artwork.webp", // the owner's drawing in the same frame (scripts/sample_artwork.py): the previews engrave this
     label: "Fatty, mouth open",
     credit: "Photo of Fatty.",
     thumb: "pair-photo", // the same photo as a small picture
