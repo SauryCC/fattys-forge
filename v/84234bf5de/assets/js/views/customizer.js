@@ -115,7 +115,7 @@ function canReach(handle, d, i) {
 }
 
 function previewStage(product, d, step) {
-  const side = step === "review" || step === "personalize" ? d.side : "front";
+  const side = step === "personalize" ? d.side : "front"; // the review starts at the front: its note says to flip to the back
   const showSafe = step === "photo" || step === "personalize";
   return html`
     <div class="preview-card">
@@ -248,7 +248,7 @@ function personalizeStep(product, d) {
   return html`<form class="stack" data-text-form novalidate>
     ${f.name && lineOf(product, d.design, "name")
       ? field("name", { ...f.name, hint: duo ? f.name.duoHint : f.name.hint, optional: true }, t.name, { extra: nameOpts })
-      : product.tierKind?.[d.design.options.tier] ? html`<p class="small muted">On Relief the portrait fills the whole front. A name can go on the back.</p>` : ""}
+      : product.tierKind?.[d.design.options.tier] ? html`<p class="small muted">With 3D engraving the portrait fills the whole front. A name can go on the back.</p>` : ""}
     ${isTag
       ? html`${duo
           ? html`${field("line1", { ...f.line1, optional: true }, t.line1, { extra: plain })}
@@ -276,17 +276,17 @@ function personalizeStep(product, d) {
 const ENGRAVED_SAMPLE = {
   line: {
     img: "real-line-keychain-poodle",
-    alt: "A finished Line keychain in gold tone, engraved with a curly-haired dog in fine dark lines",
+    alt: "A finished flat-engraved keychain in gold tone, engraved with a curly-haired dog in fine dark lines",
     short: "photo of a finished keychain",
-    chip: realChip("Real piece · Line"),
-    text: "This is a finished Line keychain.",
+    chip: realChip("Real piece · Flat engraved"),
+    text: "This is a finished flat-engraved keychain.",
   },
   relief: {
     img: "real-piece-close",
-    alt: "A finished gold-tone Relief keychain with Fatty’s face raised from the metal",
+    alt: "A finished gold-tone 3D-engraved keychain with Fatty’s face raised from the metal",
     short: "photo of a finished keychain",
-    chip: realChip("Real piece · Relief"),
-    text: "This is a finished Relief keychain.",
+    chip: realChip("Real piece · 3D engraved"),
+    text: "This is a finished 3D-engraved keychain.",
   },
 };
 

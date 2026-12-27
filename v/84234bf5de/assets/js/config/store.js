@@ -9,9 +9,9 @@ export const STORE = {
     // The drawings (mascot, face beside the name, browser icon) come in with tools/brand_art.py. Without them the pages show the name in letters.
   },
 
-  // Shown next to every price of these engraving styles. Decided by the owner on 2026-12-22 for Relief; Line is still open.
+  // Shown next to every price of these engraving styles. Decided by the owner: Relief on 2026-12-22, Line on 2026-12-26.
   shipping: {
-    freeTiers: ["relief"],
+    freeTiers: ["relief", "line"],
     freeLabel: "Free shipping",
   },
 
@@ -127,7 +127,7 @@ export const PRODUCTS = [
     summary: "A bone-shaped tag with you and your pet, or just your pet, on the front and your phone number on the back.",
     includes: ["Engraved bone tag", "Small split ring for the collar’s metal ring"],
     notIncluded: "Collar not included.",
-    size: { label: "Bone, about 39 × 24 mm (1.5 × 0.9 in)" },
+    size: { label: "Bone, about 1.5 × 0.9 in (39 × 24 mm)" },
     needsPhone: true,
     fields: {
       name: { label: "Pet’s name", hint: "Optional. Goes under the portrait.", duoHint: "Optional. Stands large beside the two of you.", template: "front.name" },
@@ -136,13 +136,13 @@ export const PRODUCTS = [
       line2: { label: "Second line on the back", hint: "Optional, like a second number or “Microchipped”.", template: "back.lines.1" },
     },
     gallery: [
-      { img: "tag-duo-relief-gold-front", tier: "relief", who: "duo", frame: "stage", alt: "Render of the front of the Relief tag: an owner holding their cat, beside them the name Fatty and “If I’m lost, call my human”" },
-      { img: "tag-relief-gold-front", tier: "relief", who: "pet", frame: "stage", alt: "Render of the front of the Relief tag: Fatty with a tilted head, the name and the rim stand up from the metal" },
-      { img: "tag-relief-gold-back", tier: "relief", frame: "stage", alt: "Render of the back of the Relief pet ID tag, engraved with the sample number (206) 555-0148" },
-      { img: "tag-collar-duo", tier: "relief", who: "duo", frame: "wide", note: "Collar not included", alt: "Render of the Relief tag with an owner and their cat, hanging from the metal ring of a red collar, which is not included" },
-      { img: "tag-scene-duo", zoom: [1.24, "50% 50%"], tier: "relief", who: "duo", alt: "Render of a bone-shaped Relief tag on its ring, engraved with an owner holding their cat" },
-      { img: "relief-macro", tier: "relief", who: "pet", note: "Keychain shown", alt: "Close-up render of the Relief engraving, with strokes of fur around the eyes and nose" },
-      { img: "tag-scene-relief", zoom: [1.24, "50% 50%"], tier: "relief", who: "pet", alt: "Render of a bone-shaped Relief pet ID tag with the raised portrait of a cat tilting its head, a raised name and a raised rim" },
+      { img: "tag-duo-relief-gold-front", tier: "relief", who: "duo", frame: "stage", alt: "Render of the front of the 3D-engraved tag: an owner holding their cat, beside them the name Fatty and “If I’m lost, call my human”" },
+      { img: "tag-relief-gold-front", tier: "relief", who: "pet", frame: "stage", alt: "Render of the front of the 3D-engraved tag: Fatty with a tilted head, the name and the rim stand up from the metal" },
+      { img: "tag-relief-gold-back", tier: "relief", frame: "stage", alt: "Render of the back of the 3D-engraved pet ID tag, engraved with the sample number (206) 555-0148" },
+      { img: "tag-collar-duo", tier: "relief", who: "duo", frame: "wide", note: "Collar not included", alt: "Render of the 3D-engraved tag with an owner and their cat, hanging from the metal ring of a red collar, which is not included" },
+      { img: "tag-scene-duo", zoom: [1.24, "50% 50%"], tier: "relief", who: "duo", alt: "Render of a bone-shaped 3D-engraved tag on its ring, engraved with an owner holding their cat" },
+      { img: "relief-macro", tier: "relief", who: "pet", note: "Keychain shown", alt: "Close-up render of the 3D engraving, with strokes of fur around the eyes and nose" },
+      { img: "tag-scene-relief", zoom: [1.24, "50% 50%"], tier: "relief", who: "pet", alt: "Render of a bone-shaped 3D-engraved pet ID tag with the raised portrait of a cat tilting its head, a raised name and a raised rim" },
       { img: "tag-{finish}-front", tier: "line", frame: "stage", alt: "Render of the front of the tag, {finishName}: Fatty in fine lines, head tilted, with the name under it" },
       { img: "tag-{finish}-back", tier: "line", frame: "stage", alt: "Render of the back of the tag, {finishName}, engraved with the phone number (206) 555-0148" },
       { img: "collar-gold", zoom: [1, "100% 0%"], tier: "line", finish: "gold", note: "Collar not included", alt: "Render of a gold-tone pet ID tag hanging from the metal ring of a red collar, which is not included" },
@@ -160,7 +160,7 @@ export const PRODUCTS = [
     defaults: { tier: "relief", finish: "gold", size: "35mm" }, // decided by the owner on 2026-12-22: the deep engraving is what the shop is about
     title: "Portrait Keychain",
     headline: "Custom Pet Portrait Keychain",
-    lede: { relief: "The face you know, raised in metal. Laser-engraved deep from your photo, in an aged gold tone.", line: "The face you know, in fine lines. Laser-engraved flat from your photo, in one dark tone." },
+    lede: { relief: "Your dog or cat, raised in metal. Laser-engraved deep from your photo, in an aged gold tone.", line: "Your dog or cat, in fine lines. Laser-engraved flat from your photo, in one dark tone." },
     navLabel: "Keychains",
     wearer: "For your keys",
     summary: "A round disc with your pet’s portrait, on a large key ring you carry every day.",
@@ -173,18 +173,18 @@ export const PRODUCTS = [
       line2: { label: "Back, line 2", hint: "Optional short phrase.", template: "back.lines.1" },
     },
     gallery: [
-      { img: "real-piece", tier: "relief", real: "Real piece · Relief", alt: "Finished Relief keychain held in a hand, engraved with the face of Fatty the cat, mouth open" },
-      { img: "real-piece-close", tier: "relief", real: "Real piece · Relief", alt: "Close view of the finished Relief keychain showing the engraved eyes, whiskers and fur" },
-      { canvas: "keychain", img: "relief-hero", zoom: [0.92, "50% 0%"], tier: "relief", alt: "3D model of the Relief keychain hanging from its ring" },
-      { img: "real-relief-keychain-tabby", tier: "relief", real: "Customer photo · Relief", alt: "Finished Relief keychain engraved with a tabby cat, whiskers and collar standing up from the metal" },
-      { img: "real-relief-keychain-cat", tier: "relief", real: "Customer photo · Relief", alt: "Finished gold-tone Relief keychain engraved with a cat looking up" },
-      { img: "real-relief-keychain-spitz", tier: "relief", real: "Customer photo · Relief", alt: "Finished Relief keychain in a hand, engraved with a smiling fluffy dog" },
-      { img: "disc-relief-gold-back", tier: "relief", frame: "stage", alt: "Render of the back of the Relief keychain, engraved with “Fatty” and “Home by six”" },
-      { img: "real-line-keychain-collie", tier: "line", finish: "gold", real: "Real piece · Line", alt: "Finished Line keychain in gold tone, engraved with a black-and-white dog in dark lines" },
-      { img: "real-line-keychain-poodle", tier: "line", finish: "gold", real: "Real piece · Line", alt: "Finished Line keychain in gold tone, held in a hand, engraved with a curly-haired dog" },
-      { img: "real-line-keychain-papillon", tier: "line", finish: "silver", real: "Real piece · Line", alt: "Finished Line keychain in silver tone, held in a hand, engraved with a dog with large ears" },
-      { img: "disc-{finish}-front", tier: "line", frame: "stage", alt: "Render of the front of the Line keychain, {finishName}: Fatty’s fine-line portrait with the name under it" },
-      { img: "disc-{finish}-back", tier: "line", frame: "stage", alt: "Render of the back of the Line keychain, {finishName}, engraved with “Fatty” and “Home by six”" },
+      { img: "real-piece", tier: "relief", real: "Real piece · 3D engraved", alt: "Finished 3D-engraved keychain held in a hand, engraved with the face of Fatty the cat, mouth open" },
+      { img: "real-piece-close", tier: "relief", real: "Real piece · 3D engraved", alt: "Close view of the finished 3D-engraved keychain showing the engraved eyes, whiskers and fur" },
+      { canvas: "keychain", img: "relief-hero", zoom: [0.92, "50% 0%"], tier: "relief", alt: "3D model of the 3D-engraved keychain hanging from its ring" },
+      { img: "real-relief-keychain-tabby", tier: "relief", real: "Customer photo · 3D engraved", alt: "Finished 3D-engraved keychain engraved with a tabby cat, whiskers and collar standing up from the metal" },
+      { img: "real-relief-keychain-cat", tier: "relief", real: "Customer photo · 3D engraved", alt: "Finished gold-tone 3D-engraved keychain engraved with a cat looking up" },
+      { img: "real-relief-keychain-spitz", tier: "relief", real: "Customer photo · 3D engraved", alt: "Finished 3D-engraved keychain in a hand, engraved with a smiling fluffy dog" },
+      { img: "disc-relief-gold-back", tier: "relief", frame: "stage", alt: "Render of the back of the 3D-engraved keychain, engraved with “Fatty” and “Home by six”" },
+      { img: "real-line-keychain-collie", tier: "line", finish: "gold", real: "Real piece · Flat engraved", alt: "Finished flat-engraved keychain in gold tone, engraved with a black-and-white dog in dark lines" },
+      { img: "real-line-keychain-poodle", tier: "line", finish: "gold", real: "Real piece · Flat engraved", alt: "Finished flat-engraved keychain in gold tone, held in a hand, engraved with a curly-haired dog" },
+      { img: "real-line-keychain-papillon", tier: "line", finish: "silver", real: "Real piece · Flat engraved", alt: "Finished flat-engraved keychain in silver tone, held in a hand, engraved with a dog with large ears" },
+      { img: "disc-{finish}-front", tier: "line", frame: "stage", alt: "Render of the front of the flat-engraved keychain, {finishName}: Fatty’s fine-line portrait with the name under it" },
+      { img: "disc-{finish}-back", tier: "line", frame: "stage", alt: "Render of the back of the flat-engraved keychain, {finishName}, engraved with “Fatty” and “Home by six”" },
     ],
     confirmLabel: "I checked the spelling.",
     seoTitle: "Custom Pet Portrait Keychain",
@@ -198,22 +198,22 @@ export const PRODUCTS = [
     defaults: { tier: "relief", finish: "gold", chain: "18in" },
     title: "Portrait Necklace",
     headline: "Custom Pet Portrait Necklace",
-    lede: { relief: "Their face, raised in metal, to keep close. Laser-engraved deep, in an aged gold tone." },
+    lede: { relief: "Your dog or cat, raised in metal, to keep close. Laser-engraved deep, in an aged gold tone." },
     navLabel: "Necklaces",
     wearer: "For you",
     summary: "A round pendant with your pet’s face in deep relief, on a fine metal chain.",
     includes: ["Engraved round pendant", "Fine metal chain in the length you choose"],
-    size: { label: "Round pendant, about 25 mm (1 in)", mm: 25 },
+    size: { label: "Round pendant, about 1 in (25 mm)", mm: 25 },
     needsPhone: false,
     fields: {
       line1: { label: "Back, line 1", hint: "Optional, like a name.", template: "back.lines.0" },
       line2: { label: "Back, line 2", hint: "Optional, like a year.", template: "back.lines.1" },
     },
     gallery: [
-      { img: "necklace-relief", zoom: [1.3, "50% 0%"], tier: "relief", alt: "Render of a round Relief pendant hanging from a fine metal chain, with the raised portrait of a cat looking to the side" },
-      { img: "pendant-relief-gold-front", tier: "relief", frame: "stage", alt: "Render of the front of the Relief pendant, seen straight on: Fatty looking to the side, with the loop for the chain at the top" },
-      { img: "pendant-relief-gold-back", tier: "relief", frame: "stage", alt: "Render of the back of the Relief pendant, engraved with “Fatty” and “Best friend”" },
-      { img: "necklace-relief-low", tier: "relief", frame: "wide", alt: "Render of the Relief pendant from a low angle, showing the rim and the face raised above the background" },
+      { img: "necklace-relief", zoom: [1.3, "50% 0%"], tier: "relief", alt: "Render of a round 3D-engraved pendant hanging from a fine metal chain, with the raised portrait of a cat looking to the side" },
+      { img: "pendant-relief-gold-front", tier: "relief", frame: "stage", alt: "Render of the front of the 3D-engraved pendant, seen straight on: Fatty looking to the side, with the loop for the chain at the top" },
+      { img: "pendant-relief-gold-back", tier: "relief", frame: "stage", alt: "Render of the back of the 3D-engraved pendant, engraved with “Fatty” and “Best friend”" },
+      { img: "necklace-relief-low", tier: "relief", frame: "wide", alt: "Render of the 3D-engraved pendant from a low angle, showing the rim and the face raised above the background" },
     ],
     confirmLabel: "I checked the spelling and the chain length.",
     seoTitle: "Custom Pet Portrait Necklace",
@@ -224,12 +224,14 @@ export const PRODUCTS = [
 // Shopify later). The storefront, options and bag pick it up from config.
 export const TIERS = {
   relief: {
-    name: "Relief",
+    name: "3D engraved", // "Relief" and "Line" until 2026-12-26: an ordinary shopper did not know the words. The ids stay
+    adj: "3D-engraved",
     title: "Deep relief engraving",
     description: "Laser-engraved deep into the metal, so the portrait stands up in 3D, and finished in an aged gold tone.",
   },
   line: {
-    name: "Line",
+    name: "Flat engraved",
+    adj: "flat-engraved",
     title: "Fine-line engraving",
     description: "Your photo redrawn as a fine-line portrait, laser-engraved flat into the metal in one dark tone.",
   },
@@ -254,9 +256,9 @@ export const AXES = {
 
 /** Diameters, decided by the owner on 2026-12-22. All cost the same. */
 export const SIZES = {
-  "25mm": { name: "25 mm (1 in)", mm: 25 },
-  "30mm": { name: "30 mm (1.2 in)", mm: 30 },
-  "35mm": { name: "35 mm (1.4 in)", mm: 35 }, // the size of the finished piece in the photos, measured by the owner
+  "25mm": { name: "1 in (25 mm)", mm: 25 },
+  "30mm": { name: "1.2 in (30 mm)", mm: 30 },
+  "35mm": { name: "1.4 in (35 mm)", mm: 35 }, // the size of the finished piece in the photos, measured by the owner
 };
 
 export const FINISHES = {

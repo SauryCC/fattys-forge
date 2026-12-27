@@ -37,12 +37,12 @@ const ONE = [
 
 /** Photos of finished keychains. `Customer photo`: taken by its buyer, used with permission. */
 const WALL = [
-  ["real-relief-keychain-tabby", "Customer photo · Relief", "Finished Relief keychain engraved with a tabby cat, whiskers and collar standing up from the metal"],
-  ["real-relief-keychain-with-dog", "Customer photo · Relief", "Finished Relief keychain held up beside the black-and-white dog engraved on it"],
-  ["real-relief-keychain-cat", "Customer photo · Relief", "Finished gold-tone Relief keychain engraved with a cat looking up"],
-  ["real-relief-keychain-spitz", "Customer photo · Relief", "Finished Relief keychain in a hand, engraved with a smiling fluffy dog"],
-  ["real-line-keychain-collie", "Real piece · Line", "Finished Line keychain in gold tone, engraved with a black-and-white dog in dark lines"],
-  ["real-relief-keychain-terrier", "Customer photo · Relief", "Finished Relief keychain with its ring on brown leather, engraved with a dog with folded ears"],
+  ["real-relief-keychain-tabby", "Customer photo · 3D engraved", "Finished 3D-engraved keychain engraved with a tabby cat, whiskers and collar standing up from the metal"],
+  ["real-relief-keychain-with-dog", "Customer photo · 3D engraved", "Finished 3D-engraved keychain held up beside the black-and-white dog engraved on it"],
+  ["real-relief-keychain-cat", "Customer photo · 3D engraved", "Finished gold-tone 3D-engraved keychain engraved with a cat looking up"],
+  ["real-relief-keychain-spitz", "Customer photo · 3D engraved", "Finished 3D-engraved keychain in a hand, engraved with a smiling fluffy dog"],
+  ["real-line-keychain-collie", "Real piece · Flat engraved", "Finished flat-engraved keychain in gold tone, engraved with a black-and-white dog in dark lines"],
+  ["real-relief-keychain-terrier", "Customer photo · 3D engraved", "Finished 3D-engraved keychain with its ring on brown leather, engraved with a dog with folded ears"],
 ];
 
 /** Who wears what: the round pieces are for a person and show the pet, the bone is for the pet and shows the two of them, with the phone number on the
@@ -50,13 +50,13 @@ const WALL = [
     `zoom`: the picture this much larger, around this point. The pendant (25 mm) stays smaller than the keychain (35 mm), and its chain comes from
     the upper edge. */
 const WORN = {
-  "portrait-keychain": { img: "relief-keys", zoom: [0.95, "100% 75%"], alt: "Render of a round Relief keychain on a ring with a key, engraved with the face of Fatty the cat, mouth open", more: "Your pet’s face rises from the metal.", link: "See the Relief keychain" },
-  "portrait-id-tag": { img: "tag-collar-duo", zoom: [1, "50% 50%"], alt: "Render of a bone-shaped Relief tag hanging from a red collar, engraved with an owner holding their cat, and the name Fatty", more: "The two of you on the front. Your phone number on the back.", link: "See pet ID tags" },
-  "portrait-necklace": { img: "necklace-relief", zoom: [0.85, "50% 0%"], alt: "Render of a round Relief pendant on a fine metal chain, with the raised portrait of a cat looking to the side", more: "Your pet’s face rises from a small round pendant.", link: "See the necklace" },
+  "portrait-keychain": { img: "relief-keys", zoom: [0.95, "100% 75%"], alt: "Render of a round 3D-engraved keychain on a ring with a key, engraved with the face of Fatty the cat, mouth open", more: "Your pet’s face rises from the metal.", link: "See the 3D-engraved keychain" },
+  "portrait-id-tag": { img: "tag-collar-duo", zoom: [1, "50% 50%"], alt: "Render of a bone-shaped 3D-engraved tag hanging from a red collar, engraved with an owner holding their cat, and the name Fatty", more: "The two of you on the front. Your phone number on the back.", link: "See pet ID tags" },
+  "portrait-necklace": { img: "necklace-relief", zoom: [0.85, "50% 0%"], alt: "Render of a round 3D-engraved pendant on a fine metal chain, with the raised portrait of a cat looking to the side", more: "Your pet’s face rises from a small round pendant.", link: "See the necklace" },
 };
 
 const STEPS = [
-  ["Pick your piece.", "Start with the Relief keychain, or choose a necklace or pet ID tag."],
+  ["Pick your piece.", "Start with the 3D-engraved keychain, or choose a necklace or pet ID tag."],
   ["Add one clear photo.", "Eyes clear, both ears in the frame. Then see your photo and your words laid out on the piece."],
   ["Approve your artwork.", "After you order, we draw the artwork from your photo. Nothing is engraved until you approve it."],
   ["We laser-engrave it.", STORE.promises.timing],
@@ -71,11 +71,11 @@ export function renderHome() {
     <div class="hero-grid">
       <div class="hero-copy">
         <div class="hero-say">
-          <p class="eyebrow">Personalized pet portraits</p>
+          <p class="eyebrow">Custom dog and cat portraits</p>
           <h1 id="hero-title" tabindex="-1"><span>One of one.</span> <span>Just like them.</span></h1>
         </div>
         <div class="hero-buy">
-          <p class="lede">Your photo, laser-engraved deep into a gold-tone keychain. Each photo makes one piece, so yours is the only one in the world.</p>
+          <p class="lede">Your dog or cat, laser-engraved deep into a gold-tone keychain. Each photo makes one piece, so yours is the only one in the world.</p>
           ${priceLine(relief, "relief")}
           <div class="cta-row">
             ${customizeRelief("Customize Your Keychain")}
@@ -143,11 +143,11 @@ export function renderHome() {
           <figcaption><strong>The photo. The artwork.</strong> Drag to compare them.</figcaption>
         </figure>
         <figure class="real-photo">
-          <div class="real-frame">${picture("real-piece", { alt: "Finished Relief keychain held in a hand, engraved with the face of Fatty the cat, mouth open", sizes: "(min-width: 1440px) 670px, (min-width: 768px) 48vw, 100vw" })}</div>
-          <figcaption><strong>The finished keychain.</strong> ${realChip("Real piece · Relief")}</figcaption>
+          <div class="real-frame">${picture("real-piece", { alt: "Finished 3D-engraved keychain held in a hand, engraved with the face of Fatty the cat, mouth open", sizes: "(min-width: 1440px) 670px, (min-width: 768px) 48vw, 100vw" })}</div>
+          <figcaption><strong>The finished keychain.</strong> ${realChip("Real piece · 3D engraved")}</figcaption>
         </figure>
       </div>
-      <p class="path-more"><a class="more" href="#/help/photo-guide">Choose a good photo</a>${tierLink("portrait-keychain", "relief", "See the Relief keychain")}</p>
+      <p class="path-more"><a class="more" href="#/help/photo-guide">Choose a good photo</a>${tierLink("portrait-keychain", "relief", "See the 3D-engraved keychain")}</p>
     </div>
   </section>
 
@@ -184,11 +184,26 @@ export function renderHome() {
     <div class="wrap">
       <div class="section-head"><h2 id="pieces-title">Choose your piece.</h2></div>
       <div class="pieces">
-        ${piece({ product: key, tier: "relief", img: "real-piece", chip: "Real piece · Relief", title: "Relief Keychain", text: "Our deepest engraving. The face rises from the metal in an aged gold tone.", cta: "Shop the Relief Keychain", big: true })}
-        ${piece({ product: key, tier: "line", img: "real-line-keychain-poodle", chip: "Real piece · Line", title: "Line Keychain", text: "Your pet in fine, flat lines, in one dark tone. Gold or silver tone.", cta: "Shop the Line Keychain" })}
+        ${piece({ product: key, tier: "relief", img: "real-piece", chip: "Real piece · 3D engraved", title: "3D-Engraved Keychain", text: "Our deepest engraving. The face rises from the metal in an aged gold tone.", cta: "Shop 3D-Engraved Keychains", big: true })}
+        ${piece({ product: key, tier: "line", img: "real-line-keychain-poodle", chip: "Real piece · Flat engraved", title: "Flat-Engraved Keychain", text: "Your pet in fine, flat lines, in one dark tone. Gold or silver tone.", cta: "Shop Flat-Engraved Keychains" })}
         ${piece({ product: neck, tier: "relief", img: "necklace-relief", title: "Portrait Necklace", text: "A round pendant in deep relief, on a fine metal chain.", cta: "Shop Necklaces" })}
       </div>
       <p class="tag-line">Shopping for the collar instead? <a class="more" href="#/products/portrait-id-tag">See pet ID tags</a></p>
+    </div>
+  </section>
+
+  <section class="band notes" aria-label="Gifts and memorials">
+    <div class="wrap notes-grid">
+      <div>
+        <h2>A gift for a dog or cat person.</h2>
+        <p>For a birthday, for Christmas, for a new puppy or kitten. You need one clear picture of the face, and permission to use it. You approve the artwork yourself, so it stays a surprise.</p>
+        ${tierLink("portrait-keychain", "relief", "See the keychain")}
+      </div>
+      <div>
+        <h2>In memory of a pet you miss.</h2>
+        <p>A photo you already have can be enough. Pick the one that shows the face most clearly. The back of a keychain or a necklace has room for a name and a date.</p>
+        <a class="more" href="#/products/portrait-necklace">See the necklace</a>
+      </div>
     </div>
   </section>
 
@@ -207,7 +222,7 @@ export function renderHome() {
         ${priceLine(relief, "relief")}
         ${customizeRelief("Customize Your Keychain")}
       </div>
-      <figure class="closing-photo"><div class="real-frame">${picture("real-piece-close", { alt: "Close view of the finished Relief keychain showing the engraved eyes, whiskers and fur", sizes: "(min-width: 900px) 500px, 88vw" })}</div><figcaption>${realChip("Real piece · Relief")}</figcaption></figure>
+      <figure class="closing-photo"><div class="real-frame">${picture("real-piece-close", { alt: "Close view of the finished 3D-engraved keychain showing the engraved eyes, whiskers and fur", sizes: "(min-width: 900px) 500px, 88vw" })}</div><figcaption>${realChip("Real piece · 3D engraved")}</figcaption></figure>
     </div>
   </section>
   </div>`;
@@ -245,13 +260,13 @@ function piece({ product, tier, img, chip, title, text, cta, big = false }) {
 /** The questions in the order of the copy deck. Number 8 is only for the tag page and Help. 9 to 11 were added when the owner decided the policies, 12 with “one photo, one piece”.
     13 is the one place that says which pictures are renders: the owner doesn't want it under every picture (2026-12-25), so it stands on every page that shows some. */
 export const FAQ = [
-  ["Will the engraving look exactly like the preview?", "No. The preview only shows where your photo and words go. After you order, we draw the artwork and you approve it. Relief is engraved deep, so the face stands up in 3D. Line is a flat, fine-line portrait in one dark tone, more like a sketch than a photo."],
-  ["What photo works best?", html`One pet, facing the camera, with clear eyes and both ears in the frame. For a tag with both of you, one photo that shows you and your pet close together. Even daylight helps. A phone photo is fine. Use the original, not a screenshot. See the <a href="#/help/photo-guide">photo guide</a>.`],
+  ["Will the engraving look exactly like the preview?", "No. The preview only shows where your photo and words go. After you order, we draw the artwork and you approve it. 3D engraving is cut deep, so the face stands up from the metal. Flat engraving is a fine-line portrait in one dark tone, more like a sketch than a photo."],
+  ["What photo works best?", html`One dog or cat, facing the camera, with clear eyes and both ears in the frame. For a tag with both of you, one photo that shows you and your pet close together. Even daylight helps. A phone photo is fine. Use the original, not a screenshot. See the <a href="#/help/photo-guide">photo guide</a>.`],
   ["Does it work for black or dark-coated pets?", "It is harder. Dark areas can merge, so detail inside a black coat may be lost. Use a bright, evenly lit photo and check that the eyes and ears stand out in the preview. We don’t have dark-coat samples to show yet."],
-  ["What is the difference between Relief and Line?", "Relief is engraved deep, so the face stands up from the metal. It comes in an aged gold tone. Line is engraved flat in fine, dark lines, in gold or silver tone, and costs less. Necklaces come in Relief only."],
-  ["How big are the pieces?", html`The Relief keychain comes in 25, 30 or 35&nbsp;mm (1, 1.2 or 1.4&nbsp;in) across, and the Line keychain is about 35&nbsp;mm. A US quarter is about 24&nbsp;mm. The pendant is about 25&nbsp;mm. The bone tag is about 39&nbsp;×&nbsp;24&nbsp;mm. These are sample specs, and final sizes will be confirmed before launch.`],
-  ["Is shipping free?", "Yes, for every Relief piece. The cost for Line pieces is still being set. We ship to the United States only."],
-  ["Can I add a name or a message?", "Yes. Keychains and necklaces have room for up to two short lines on the back. The Line keychain can also carry a name on the front, and so can every pet tag."],
+  ["What is the difference between 3D engraved and flat engraved?", "3D engraved is cut deep, so the face stands up from the metal. It comes in an aged gold tone. Flat engraved is drawn in fine, dark lines, in gold or silver tone, and costs less. Necklaces are always 3D engraved."],
+  ["How big are the pieces?", html`The 3D-engraved keychain comes in 1, 1.2 or 1.4&nbsp;in (25, 30 or 35&nbsp;mm) across, and the flat-engraved keychain is about 1.4&nbsp;in (35&nbsp;mm). A US quarter is just under 1&nbsp;in. The pendant is about 1&nbsp;in (25&nbsp;mm). The bone tag is about 1.5&nbsp;×&nbsp;0.9&nbsp;in (39&nbsp;×&nbsp;24&nbsp;mm). These are sample specs, and final sizes will be confirmed before launch.`],
+  ["Is shipping free?", "Yes, on every piece, 3D engraved or flat engraved. We ship to the United States only."],
+  ["Can I add a name or a message?", "Yes. Keychains and necklaces have room for up to two short lines on the back. The flat-engraved keychain can also carry a name on the front, and so can every pet tag."],
   ["Does the tag replace a license or a microchip?", "No. It is an ID tag with your contact number. It does not replace a city or county license tag, and it is not a tracker or a microchip. The collar is not included."],
   ["Do I see the artwork before you engrave it?", "Yes. After you order, we draw the engraving artwork from your photo and show it to you. We engrave it only once you approve it."],
   ["How long does it take?", STORE.promises.timing],

@@ -25,7 +25,7 @@ export function attachDiagram() {
   </ol>`;
 }
 
-/** Drawing of a piece with its size in mm. On a piece with a loop the numbers are for the disc. */
+/** Drawing of a piece with its size, inches first. On a piece with a loop the numbers are for the disc. */
 export function sizeDiagram(product, options) {
   const t = templateFor(product, options);
   const [vw, vh] = t.viewBox;
@@ -33,8 +33,8 @@ export function sizeDiagram(product, options) {
   const [w, h] = size.mm ? [size.mm, size.mm] : t.approxMm;
   const c = t.circle;
   const [x0, x1, y0, y1] = c ? [c.cx - c.r, c.cx + c.r, c.cy - c.r, c.cy + c.r] : [5, 395, 20, 260];
-  const inch = (mm) => `${mm} mm (${(mm / 25.4).toFixed(2)} in)`;
-  const svg = `<svg viewBox="-40 -40 ${vw + 110} ${vh + 90}" role="img" aria-label="Size drawing: about ${w} by ${h} millimeters">
+  const inch = (mm) => `${(mm / 25.4).toFixed(1)} in (${mm} mm)`;
+  const svg = `<svg viewBox="-40 -40 ${vw + 110} ${vh + 90}" role="img" aria-label="Size drawing: about ${(w / 25.4).toFixed(1)} by ${(h / 25.4).toFixed(1)} inches (${w} by ${h} millimeters)">
     <path d="${outline(t)} ${hole(t)}" fill-rule="evenodd" class="dg-blank" stroke-width="2.5"/>
     <path d="M${x0} ${y1 + 24}H${x1}M${x0} ${y1 + 14}v20M${x1} ${y1 + 14}v20" class="dg-ink" stroke-width="2.5"/>
     <path d="M${x1 + 24} ${y0}V${y1}M${x1 + 14} ${y0}h20M${x1 + 14} ${y1}h20" class="dg-ink" stroke-width="2.5"/>

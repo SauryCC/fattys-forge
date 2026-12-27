@@ -7,11 +7,11 @@ import { faq } from "./home.js";
 
 const GOOD_SHOTS = [
   { img: "everyday-nap", caption: "Both ears in the frame, eyes clear. Taken with a phone.", alt: "Fatty lying on a cardboard box, both ears and eyes clearly visible" },
-  { img: "pair-photo", caption: "Facing the camera, eyes wide open. This photo became the Relief keychain below.", alt: "Photo of Fatty the cat facing the camera, mouth open and both ears in view" },
+  { img: "pair-photo", caption: "Facing the camera, eyes wide open. This photo became the 3D-engraved keychain below.", alt: "Photo of Fatty the cat facing the camera, mouth open and both ears in view" },
 ];
 const FROM_PHOTO = [
   { img: "real-artwork", caption: "The artwork, drawn from the photo above.", alt: "Black-and-white engraving artwork of Fatty in the same pose as the photo" },
-  { img: "real-piece-close", caption: "The finished keychain.", alt: "Close view of the finished Relief keychain showing the engraved eyes, whiskers and fur", chip: realChip("Real piece · Relief") },
+  { img: "real-piece-close", caption: "The finished keychain.", alt: "Close view of the finished 3D-engraved keychain showing the engraved eyes, whiskers and fur", chip: realChip("Real piece · 3D engraved") },
 ];
 const HARD_SHOTS = [
   { img: "guide-flash", caption: "Flash: the eyes shine and the fur turns pale.", alt: "Fatty close up with green flash glare in the eyes" },
@@ -22,15 +22,14 @@ const shots = (list) => html`<ul class="guide-shots">${list.map((g) => html`<li>
 
 const PENDING = html`<span class="pending">To be confirmed before launch</span>`;
 
-/** Free for some engraving styles (STORE.shipping), open for the rest. */
+/** Free on every piece, as long as every engraving style ships free (STORE.shipping). */
 function shippingCost() {
-  const names = (free) => Object.entries(TIERS).filter(([id]) => STORE.shipping.freeTiers.includes(id) === free).map(([, t]) => t.name).join(", ");
-  return html`${names(true)}: free shipping. ${names(false)}: ${PENDING}`;
+  return Object.keys(TIERS).every((id) => STORE.shipping.freeTiers.includes(id)) ? "Free on every piece" : PENDING;
 }
 
 export function renderHow() {
   const steps = [
-    ["Choose your style", "Deep Relief or fine Line, then the finish. Necklaces come in Relief, so there you choose the chain length. On a Relief tag, choose whether it shows your pet or the two of you."],
+    ["Choose your style", "3D engraved or flat engraved, then the finish. Necklaces are always 3D engraved, so there you choose the chain length. On a 3D-engraved tag, choose whether it shows your pet or the two of you."],
     ["Add a photo", "From your phone’s library, your camera or your computer. Position the face inside the dashed line."],
     ["Personalize", "Add a name or a short line. On tags, your phone number goes on the back. We show whether each line fits."],
     ["Review both sides", "Flip the preview, check every letter and digit, and confirm. Then add it to your bag."],
@@ -47,10 +46,10 @@ export function renderHow() {
     <section class="band band-alt" aria-labelledby="pre-h"><div class="wrap split">
       <div class="split-copy">
         <h2 id="pre-h">The preview shows placement, not the final engraving.</h2>
-        <p>While you customize, you see your own photo and text placed on the piece. With Relief, your pet’s face is laser-engraved deep into the metal, so it stands up in 3D. With Line, your photo is redrawn as a fine-line portrait and laser-engraved flat in one dark tone, so it reads like a sketch rather than a photo.</p>
-        <p>This is a finished Relief keychain, made from a photo of Fatty. <a href="#/help/photo-guide">See the photo it started from.</a></p>
+        <p>While you customize, you see your own photo and text placed on the piece. With 3D engraving, your pet’s face is cut deep into the metal, so it stands up. With flat engraving, your photo is redrawn as a fine-line portrait and laser-engraved flat in one dark tone, so it reads like a sketch rather than a photo.</p>
+        <p>This is a finished 3D-engraved keychain, made from a photo of Fatty. <a href="#/help/photo-guide">See the photo it started from.</a></p>
       </div>
-      <figure class="pe-figure">${picture("real-piece", { alt: "Finished Relief keychain held in a hand, engraved with the face of Fatty the cat, mouth open", sizes: "(min-width: 900px) 46vw, 92vw" })}<figcaption>${realChip("Real piece · Relief")}</figcaption></figure>
+      <figure class="pe-figure">${picture("real-piece", { alt: "Finished 3D-engraved keychain held in a hand, engraved with the face of Fatty the cat, mouth open", sizes: "(min-width: 900px) 46vw, 92vw" })}<figcaption>${realChip("Real piece · 3D engraved")}</figcaption></figure>
     </div></section>
     <section class="band" aria-labelledby="after-h"><div class="wrap after-grid">
       <h2 id="after-h">After you order.</h2>
@@ -94,10 +93,10 @@ export function renderHelp() {
 
     <section id="photo-guide" class="help-sec" aria-labelledby="h-photo" tabindex="-1">
       <h2 id="h-photo">The best photo for a pet portrait engraving.</h2>
-      <p class="lede">Use one clear photo of one pet, facing the camera. Look for sharp eyes, both ears in the frame and even daylight.</p>
+      <p class="lede">Use one clear photo of one dog or cat, facing the camera. Look for sharp eyes, both ears in the frame and even daylight.</p>
       ${photoTips(3)}
       <h3>You and your pet on one tag</h3>
-      <p>The Relief tag can show the two of you. For that, use one photo with both of you in it: close together, both faces clear, nothing in front of them. The background doesn’t matter, because we leave it out when we draw your artwork.</p>
+      <p>The 3D-engraved tag can show the two of you. For that, use one photo with both of you in it: close together, both faces clear, nothing in front of them. The background doesn’t matter, because we leave it out when we draw your artwork.</p>
       <h3>Works well</h3>
       ${shots(GOOD_SHOTS)}
       <h3>From that photo to the keychain</h3>
@@ -116,9 +115,9 @@ export function renderHelp() {
       <h2 id="h-size">Sizes, and how to attach a pet tag.</h2>
       <p class="lede">A pet tag goes on the metal ring of the collar, using the split ring included. The collar is not included.</p>
       <dl class="spec">
-        <div><dt>Portrait Keychain</dt><dd>Round. Relief comes in 25, 30 or 35&nbsp;mm, Line is about 35&nbsp;mm. On a key ring about 30&nbsp;mm across. Relief has a loop on top.</dd></div>
-        <div><dt>Portrait Necklace</dt><dd>Round, about 25&nbsp;mm, in Relief. With a loop on top for the chain, which is 16 or&nbsp;18&nbsp;in long.</dd></div>
-        <div><dt>Portrait ID Tag</dt><dd>Bone, about 39&nbsp;×&nbsp;24&nbsp;mm. Comes with a small split ring, about 12&nbsp;mm across.</dd></div>
+        <div><dt>Portrait Keychain</dt><dd>Round. 3D engraved comes in 1, 1.2 or 1.4&nbsp;in (25, 30 or 35&nbsp;mm) and has a loop on top. Flat engraved is about 1.4&nbsp;in (35&nbsp;mm). On a key ring about 1.2&nbsp;in (30&nbsp;mm) across.</dd></div>
+        <div><dt>Portrait Necklace</dt><dd>Round, about 1&nbsp;in (25&nbsp;mm), 3D engraved. With a loop on top for the chain, which is 16 or&nbsp;18&nbsp;in long.</dd></div>
+        <div><dt>Portrait ID Tag</dt><dd>Bone, about 1.5&nbsp;×&nbsp;0.9&nbsp;in (39&nbsp;×&nbsp;24&nbsp;mm). Comes with a small split ring, about 0.5&nbsp;in (12&nbsp;mm) across.</dd></div>
         <div><dt>Materials</dt><dd>${p.materials || PENDING}. Necklace chain: ${p.chainMaterial || PENDING}. Silver tone: ${p.silverTone || PENDING}.</dd></div>
       </dl>
       <p class="small muted">${STORE.sampleSpecNote}</p>
@@ -128,7 +127,7 @@ export function renderHelp() {
 
     <section id="processing-and-shipping" class="help-sec" aria-labelledby="h-ship" tabindex="-1">
       <h2 id="h-ship">Processing and shipping.</h2>
-      <p class="lede">${STORE.promises.timing} We ship to the United States only, and Relief pieces ship free.</p>
+      <p class="lede">${STORE.promises.timing} We ship to the United States only, and every piece ships free.</p>
       <dl class="spec">
         <div><dt>Timing</dt><dd>${STORE.promises.timing}</dd></div>
         <div><dt>Shipping cost</dt><dd>${shippingCost()}</dd></div>

@@ -129,6 +129,11 @@ function bindFilm(scene, root, calm) {
     video.currentTime = 0;
     video.play().catch(() => { /* the film's own controls are there */ });
   };
+  // The cover lies under the film until that has a picture. Then it goes: on a phone a hair of it showed along the upper edge.
+  // Safari's engine may have loaded it before this script is here, in spite of preload="none": then nothing more is announced.
+  const uncover = () => $(".film-frame", scene).classList.add("has-film");
+  if (video.readyState >= 2) uncover();
+  else video.addEventListener("loadeddata", uncover, { once: true });
   sound.hidden = false;
   sound.addEventListener("click", withSound);
   $$("[data-watch]", root).forEach((link) => link.addEventListener("click", (e) => {

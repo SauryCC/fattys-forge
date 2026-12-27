@@ -16,10 +16,9 @@ function optionText(line) {
   return dots(measure(optionSummary(getProduct(line.productHandle), line.design.options)));
 }
 
-/** Shipping and tax for what is in the bag. Free for some engraving styles, not decided for the others, and nothing is made up. */
+/** Shipping and tax for what is in the bag. Free when every piece in it ships free (STORE.shipping); otherwise nothing is made up. */
 function shippingRows(items) {
-  const free = items.filter((l) => shippingNote(l.design.options.tier)).length;
-  const said = free === items.length ? "Free" : free ? html`<span class="nb">Free for Relief.</span> <span class="nb">Not set yet for Line</span>` : "Not set yet";
+  const said = items.every((l) => shippingNote(l.design.options.tier)) ? "Free" : "Not set yet";
   return html`<div><dt>Shipping</dt><dd data-shipping>${said}</dd></div>
           <div><dt>Tax</dt><dd>Not calculated in this demo</dd></div>`;
 }

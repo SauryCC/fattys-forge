@@ -47,7 +47,7 @@ export function optionPickers(product, options, { name = "opt" } = {}) {
         )}
       </div>
       ${(key === "tier" && current?.description) || (key === "who" && current?.note) ? html`<p class="opt-note">${current.description || current.note}</p>` : ""}
-      ${key === "size" ? html`<p class="opt-note">Pictures show 35&nbsp;mm. Larger sizes show finer detail.</p>` : ""}
+      ${key === "size" ? html`<p class="opt-note">Pictures show the 1.4&nbsp;in size. Larger sizes show finer detail.</p>` : ""}
       ${states.filter(({ st }) => !st.available).map(({ v, st }) => html`<p class="opt-note" id="${name}-${key}-${v.id}-why">${v.name}: ${st.reason}</p>`)}
     </fieldset>`;
   });
@@ -71,8 +71,8 @@ const MORE = {
     front: { relief: "disc-relief-gold-front", line: "disc-{finish}-front" },
     back: { relief: "disc-relief-gold-back", line: "disc-{finish}-back" },
     backSays: "engraved with “Fatty” and “Home by six”",
-    size: ["Small enough to carry. Big enough to see.", (s) => html`The disc is about ${measure(s.name)} across. A US quarter is about 24&nbsp;mm. It hangs from a small connector ring on a key ring about 30&nbsp;mm across.`],
-    photos: ["One good photo is enough.", ["One pet, facing the camera", "Eyes clear, both ears in the frame", "Even daylight, no harsh shadows", "The original photo, not a screenshot"]],
+    size: ["Small enough to carry. Big enough to see.", (s) => html`The disc is about ${measure(s.name)} across. A US quarter is just under 1&nbsp;in. It hangs from a small connector ring on a key ring about 1.2&nbsp;in (30&nbsp;mm) across.`],
+    photos: ["One good photo is enough.", ["One dog or cat, facing the camera", "Eyes clear, both ears in the frame", "Even daylight, no harsh shadows", "The original photo, not a screenshot"]],
     asked: [9, 1, 13, 2, 3, 4, 5, 6, 7],
   },
   "portrait-necklace": {
@@ -82,7 +82,7 @@ const MORE = {
     front: { relief: "pendant-relief-gold-front" },
     back: { relief: "pendant-relief-gold-back" },
     backSays: "engraved with “Fatty” and “Best friend”",
-    size: ["About the size of a quarter.", html`The pendant is about 25&nbsp;mm (1&nbsp;in) across. A US quarter is about 24&nbsp;mm. The loop for the chain comes on top of that.`],
+    size: ["About the size of a quarter.", html`The pendant is about 1&nbsp;in (25&nbsp;mm) across. A US quarter is just under that. The loop for the chain comes on top of that.`],
     photos: ["On a small pendant, simple wins.", ["Fill the frame with one face", "Eyes clear, both ears in view", "Even daylight", "The original photo, not a screenshot"]],
     asked: [9, 1, 13, 2, 3, 5, 6, 7],
   },
@@ -94,21 +94,21 @@ const MORE = {
     front: { duo: "tag-duo-relief-gold-front", relief: "tag-relief-gold-front", line: "tag-{finish}-front" },
     back: { relief: "tag-relief-gold-back", line: "tag-{finish}-back" },
     backSays: "engraved with the sample number (206) 555-0148",
-    size: ["Check the size first.", html`The bone is about 39&nbsp;×&nbsp;24&nbsp;mm (1.5&nbsp;×&nbsp;0.9&nbsp;in). At its tallest, it is about as high as a US quarter is wide. Measure the tag your pet wears now and compare.`],
-    photos: ["One good photo is enough.", ["One pet, facing the camera", "Eyes clear, both ears in the frame", "Even daylight, no harsh shadows", "The original photo, not a screenshot"]],
+    size: ["Check the size first.", html`The bone is about 1.5&nbsp;×&nbsp;0.9&nbsp;in (39&nbsp;×&nbsp;24&nbsp;mm). At its tallest, it is about as high as a US quarter is wide. Measure the tag your dog or cat wears now and compare.`],
+    photos: ["One good photo is enough.", ["One dog or cat, facing the camera", "Eyes clear, both ears in the frame", "Even daylight, no harsh shadows", "The original photo, not a screenshot"]],
     duoPhotos: ["One photo with both of you.", ["You and one pet, close together", "Both faces clear, nothing in front of them", "Even daylight, no harsh shadows", "The original photo, not a screenshot"]],
     asked: [9, 1, 13, 2, 3, 5, 6, 8],
   },
 };
 
-/** Relief beside Line. Only the keychain comes in both with different fronts and finishes that a shopper has to weigh. */
+/** 3D engraved (relief) beside flat engraved (line). Only the keychain comes in both with different fronts and finishes that a shopper has to weigh. */
 const COMPARE = [
   ["Look", "The face stands up from the metal", "Fine, flat lines, like a sketch"],
   ["Finish", "Aged gold tone", "Gold tone or silver tone"],
-  ["Size", measure("25, 30 or 35 mm across"), measure("About 35 mm across")],
+  ["Size", measure("1, 1.2 or 1.4 in across"), measure("About 1.4 in across")],
   ["Front", "Portrait, up to the rim", "Portrait, with a name below if you like"],
   ["Back", "Up to two short lines, optional", "Up to two short lines, optional"],
-  ["Shipping", "Free shipping", "Still being set"],
+  ["Shipping", "Free shipping", "Free shipping"],
 ];
 
 export function renderProduct(handle) {
@@ -133,6 +133,8 @@ export function renderProduct(handle) {
       <a class="btn btn-primary btn-block" href="#/products/${handle}/customize/finish" data-start>${VERB[handle]}</a>
       <p class="small muted center">${STORE.promises.onePiece} ${MORE[handle].under}</p>
     </div>
+  </div>
+  <div class="wrap pdp-rest">
     <div class="pdp-base">
       <ul class="promises">
         <li><strong>One of one.</strong> ${STORE.promises.onePiece} ${STORE.promises.deletion}</li>
@@ -162,17 +164,17 @@ function moreMarkup(product, opts) {
     <div class="wrap">
       <div class="section-head"><h2 id="sides-h">${(duo && m.duoSides) || m.sides}</h2><p>${wordsFor(m.says, opts)}</p></div>
       <div class="sides-grid">
-        <figure>${side(wordsFor(m.front, opts), `Render of the front of the ${TIERS[tier].name} ${kind}, engraved with ${duo ? "an owner holding their cat" : "a cat portrait"}`)}<figcaption>Front</figcaption></figure>
-        <figure>${side(m.back[tier], `Render of the back of the ${TIERS[tier].name} ${kind}, ${m.backSays}`)}<figcaption>Back</figcaption></figure>
+        <figure>${side(wordsFor(m.front, opts), `Render of the front of the ${TIERS[tier].adj} ${kind}, engraved with ${duo ? "an owner holding their cat" : "a cat portrait"}`)}<figcaption>Front</figcaption></figure>
+        <figure>${side(m.back[tier], `Render of the back of the ${TIERS[tier].adj} ${kind}, ${m.backSays}`)}<figcaption>Back</figcaption></figure>
       </div>
     </div>
   </section>
   ${product.handle === "portrait-keychain"
     ? html`<section class="band compare" aria-labelledby="cmp-h">
     <div class="wrap">
-      <div class="section-head"><h2 id="cmp-h">Relief or Line?</h2><p>Want depth? Choose Relief. Want a name on the front, silver tone or a lower price? Choose Line.</p></div>
+      <div class="section-head"><h2 id="cmp-h">3D engraved or flat engraved?</h2><p>Want depth? Choose 3D engraved. Want a name on the front, silver tone or a lower price? Choose flat engraved.</p></div>
       <table class="cmp-table">
-        <thead><tr><td></td><th scope="col">Relief</th><th scope="col">Line</th></tr></thead>
+        <thead><tr><td></td><th scope="col">3D engraved</th><th scope="col">Flat engraved</th></tr></thead>
         <tbody>${COMPARE.map(([k, r, l]) => html`<tr><th scope="row">${k}</th><td>${r}</td><td>${l}</td></tr>`)}</tbody>
       </table>
     </div>
@@ -208,7 +210,7 @@ function moreMarkup(product, opts) {
         <a class="more" href="#/help/photo-guide">See the photo guide</a>
       </div>
       ${product.kind === "bone"
-        ? html`<div><h2>An ID tag, plain and simple.</h2><p>It shows your contact number. It does not replace a city or county license tag, and it is not a tracker or a microchip.</p></div>`
+        ? html`<div><h2>An ID tag for dogs and cats.</h2><p>It shows your contact number. It does not replace a city or county license tag, and it is not a tracker or a microchip.</p></div>`
         : ""}
       <div>
         <h2>You approve it first.</h2>
@@ -221,6 +223,7 @@ function moreMarkup(product, opts) {
         <a class="more" href="#/help/changes-and-returns">See changes and returns</a>
       </div>
       ${product.handle === "portrait-keychain" ? html`<div><h2>For someone who shows everyone the photos.</h2><p>Giving it as a gift? Ask them for a favorite. You need one clear picture of the face, and permission to use it.</p></div>` : ""}
+      ${product.handle === "portrait-necklace" ? html`<div><h2>In memory of a pet you miss.</h2><p>A photo you already have can be enough. Pick the one that shows the face most clearly. The back has room for a name and a year.</p></div>` : ""}
     </div>
   </section>
   <section class="band faq-band" aria-labelledby="pq-h">

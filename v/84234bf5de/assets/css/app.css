@@ -95,7 +95,7 @@ h1[tabindex="-1"]:focus-visible { outline: none; }
 
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 /* Opening another page directly: see assets/js/boot.js */
-.opening main { visibility: hidden; }
+.opening main, .font-wait main { visibility: hidden; }
 
 /* Home page: sections below the opening are laid out when the reader gets near them. The browser would otherwise lay out the whole
    page before it shows the first photo, about one second on a slow phone. The sizes are estimates until then. */
@@ -105,7 +105,7 @@ h1[tabindex="-1"]:focus-visible { outline: none; }
 .skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--accent); color: var(--on-accent); padding: 12px 16px; border-radius: var(--radius-sm); }
 .skip-link:focus { top: 12px; }
 .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right)); }
-.home .wrap, .site-header .wrap, .site-footer .wrap, .pdp.wrap, .pdp-more .wrap, .how .wrap, .help.wrap, .bag.wrap:not(.narrow) { max-width: var(--wide); }
+.home .wrap, .site-header .wrap, .site-footer .wrap, .pdp.wrap, .pdp-rest.wrap, .pdp-more .wrap, .how .wrap, .help.wrap, .bag.wrap:not(.narrow) { max-width: var(--wide); }
 .narrow { max-width: 800px; }
 .muted { color: var(--label-2); }
 .small { font-size: 0.875rem; line-height: 1.43; letter-spacing: -0.006em; }
@@ -331,6 +331,7 @@ a.more:hover, a:hover .more { text-decoration: underline; }
 .film figure { margin: 0; }
 .film-frame { position: relative; aspect-ratio: 9 / 16; width: min(100%, 78svh * 9 / 16); margin: 0 auto; overflow: hidden; border-radius: var(--radius-lg); background: var(--bg-2); }
 .film-frame img, .film-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } /* the cover shows through until the film has its first picture */
+.film-frame.has-film picture { visibility: hidden; }
 .film figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; width: min(100%, 72svh * 16 / 9); margin: 12px auto 0; }
 button.more { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 button.more:hover { text-decoration: underline; }
@@ -439,8 +440,8 @@ button.more[hidden] { display: none; }
 
 /* ---------------------------------------------------------------- product page */
 .pdp { display: grid; gap: 28px; padding-top: 12px; }
-@media (min-width: 1024px) { .pdp { grid-template-columns: minmax(0, 1fr) 400px; gap: 56px 64px; padding-top: 24px; padding-bottom: 104px; align-items: start; } }
-@media (max-width: 1023px) { .pdp { padding-bottom: 72px; } }
+@media (min-width: 1024px) { .pdp { grid-template-columns: minmax(0, 1fr) 400px; gap: 56px 64px; padding-top: 24px; padding-bottom: 56px; align-items: start; } .pdp-rest { padding-bottom: 104px; } }
+@media (max-width: 1023px) { .pdp { padding-bottom: 28px; } .pdp-rest { padding-bottom: 72px; } }
 .pdp h1 { font-size: clamp(2.25rem, 1.9rem + 0.8vw, 2.625rem); margin-bottom: 0.3em; }
 .pdp-gallery { display: grid; gap: 14px; min-width: 0; }
 .gallery-slide { display: grid; gap: 12px; }
@@ -487,7 +488,7 @@ button.more[hidden] { display: none; }
 .pdp-base { border-top: 1px solid var(--line); padding-top: 28px; display: grid; gap: 28px; }
 .pdp-base .promises { margin: 0; gap: 14px; font-size: 1.0625rem; line-height: 1.42; font-weight: 500; color: var(--label); }
 .includes ul { margin: 0; padding: 0; list-style: none; color: var(--label-2); display: grid; gap: 2px; font-size: 0.9375rem; }
-@media (min-width: 1024px) { .pdp-base { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) 400px; gap: 64px; } .pdp-base .promises { grid-template-columns: repeat(3, 1fr); gap: 40px; } }
+@media (min-width: 1024px) { .pdp-base { grid-template-columns: minmax(0, 1fr) 400px; gap: 64px; } .pdp-base .promises { grid-template-columns: repeat(3, 1fr); gap: 40px; } }
 /* A page with many choices, set closer so that its button stays on the first screen of a desktop */
 @media (min-width: 1024px) {
   .pdp-full .price { gap: 6px 10px; margin-bottom: 16px; }

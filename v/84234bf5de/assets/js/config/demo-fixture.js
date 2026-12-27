@@ -3,7 +3,7 @@
 // In production, prices and inventory come from Shopify (see docs/shopify-launch.md).
 // Amounts are in cents (USD). price: null means "not set yet": shown, but not purchasable.
 
-const RELIEF_GOLD_ONLY = "Relief comes in gold tone only.";
+const RELIEF_GOLD_ONLY = "3D engraving comes in gold tone only.";
 
 export const DEMO_FIXTURE = {
   currency: "USD",

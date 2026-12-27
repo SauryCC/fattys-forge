@@ -8,20 +8,20 @@ export const SEO = {
   prototype: " Prototype, demo prices.",
   pages: {
     "": {
-      title: "One-of-One Engraved Pet Portraits",
-      description: "One photo, one piece. Your pet, laser-engraved in metal and never copied. Keychains, necklaces and pet ID tags.",
+      title: "Engraved Dog and Cat Portraits from a Photo",
+      description: "Your dog or cat, laser-engraved in metal from one photo and never copied. Keychains, necklaces and pet ID tags.",
     },
     "products/portrait-keychain": {
-      title: "Custom Pet Portrait Keychain, Deep Relief",
-      description: "Your pet’s face, laser-engraved deep so it rises from the metal. Made from one photo. Relief is {reliefPrice} with free shipping.",
+      title: "Custom Pet Portrait Keychain, 3D Engraved",
+      description: "Your dog or cat, engraved deep so the face rises from the metal. Made from one photo. 3D engraved: {reliefPrice}, free shipping.",
     },
     "products/portrait-necklace": {
       title: "Custom Pet Portrait Necklace from Photo",
-      description: "Your pet’s face, laser-engraved deep on a round pendant with a fine metal chain. Made from one photo. {reliefPrice} with free shipping.",
+      description: "Your dog or cat, laser-engraved deep on a round pendant with a fine metal chain. Made from one photo. {reliefPrice}, free shipping.",
     },
     "products/portrait-id-tag": {
       title: "Pet Portrait ID Tag, Engraved from a Photo",
-      description: "You and your pet on the front. Your phone number on the back. A bone-shaped pet ID tag, laser-engraved from your photo.",
+      description: "You and your dog or cat on the front, your phone number on the back. A bone-shaped ID tag, laser-engraved from your photo.",
     },
     "how-it-works": {
       title: "How Custom Pet Engraving Works",
