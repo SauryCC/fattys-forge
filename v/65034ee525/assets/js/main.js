@@ -249,6 +249,11 @@ announce("");
 
 /* ---- once the first page is up and the browser has nothing to do, get the other pages ready */
 const whenIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300));
-const fetchRest = () => setTimeout(() => whenIdle(() => Object.keys(PAGES).forEach((name) => need(name).catch(() => {}))), 1200);
+const fetchRest = () => setTimeout(() => whenIdle(() => {
+  Object.keys(PAGES).forEach((name) => need(name).catch(() => {}));
+  if (!navigator.connection?.saveData && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    import("./companion.js").catch(() => {}); // optional even if the connection drops
+  }
+}), 1200);
 if (document.readyState === "complete") fetchRest();
 else window.addEventListener("load", fetchRest, { once: true });

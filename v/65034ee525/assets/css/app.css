@@ -55,6 +55,10 @@
   --ok: #1c573c;
   --ok-tint: #edf5f0;
   --safe: #0b6b4f;
+  --tabby: #f0a253;
+  --stripe: #532d20;
+  --pads: #b66137;
+  --fur: #fff0d6;
 
   --radius-sm: 12px;
   --radius-md: 18px;
@@ -100,7 +104,11 @@ h1[tabindex="-1"]:focus-visible { outline: none; }
 /* Home page: sections below the opening are laid out when the reader gets near them. The browser would otherwise lay out the whole
    page before it shows the first photo, about one second on a slow phone. The sizes are estimates until then. */
 .hero ~ section { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
-@media (min-width: 768px) { .hero ~ section { contain-intrinsic-size: auto 1000px; } }
+@media (min-width: 768px) {
+  .hero ~ section { contain-intrinsic-size: auto 1000px; }
+  /* Its large photos have round corners, slow to draw the first time. Drawn before the reader is there, the first click on the comparison isn't held up. Not on phones: see above. */
+  .hero ~ .path { content-visibility: visible; }
+}
 
 .skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--accent); color: var(--on-accent); padding: 12px 16px; border-radius: var(--radius-sm); }
 .skip-link:focus { top: 12px; }
