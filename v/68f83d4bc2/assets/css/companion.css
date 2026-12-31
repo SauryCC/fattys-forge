@@ -1,0 +1,84 @@
+/* The switch lives in the existing gap. It never pushes the navigation sideways. */
+.header-actions { position: relative; }
+#companion-switch {
+  position: absolute; right: 100%; width: 44px; height: 44px; display: grid; place-items: center;
+  background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer;
+}
+#companion-switch svg { width: 21px; }
+.site-footer #companion-switch { position: static; float: right; }
+#companion-switch:hover { color: var(--accent-hover); }
+#companion-switch[aria-pressed="false"] { color: var(--label-2); }
+#companion-switch[aria-pressed="false"]::after {
+  content: ""; position: absolute; width: 24px; height: 2px; background: currentColor;
+  transform: rotate(-45deg); box-shadow: 0 -2px var(--bg);
+}
+@media (hover:hover) and (pointer:fine) {
+  body.with-paws, body.with-paws :is(.hero-piece,.view3d) canvas { cursor: var(--paw), auto; }
+  body.with-paws #companion-yarn, body.with-paws :is(.hero-piece,.view3d) canvas:active { cursor: var(--press), pointer; }
+  body.with-paws :is(a[href],button:enabled,summary,[role="button"]):not([aria-disabled="true"]) { cursor: var(--press), pointer; }
+  body.with-paws :is(input,textarea,select,[contenteditable]) { cursor: auto; }
+  body.with-paws .cmp-range { cursor: ew-resize; }
+  body.with-paws label input { cursor: pointer; }
+}
+#companion {
+  position: fixed; z-index: 20; left: 0; top: 0; bottom: max(24px, env(safe-area-inset-bottom));
+  width: 72px; height: 72px; pointer-events: none; opacity: 0; transition: opacity 115ms ease-out;
+  user-select: none; -webkit-user-select: none; contain: layout size style;
+}
+#companion.visible { opacity: 1; }
+#companion.visible.touch { pointer-events: auto; touch-action: manipulation; }
+#app:has(#menu-btn[aria-expanded="true"]) ~ #companion { visibility: hidden; }
+#companion span { position: absolute; inset: 0; pointer-events: none; }
+#companion span { overflow: hidden; transform-origin: 50% 97.5%; top: -1.5%; bottom: 1.5%; }
+#companion.left span { scale: -1 1; }
+#companion i {
+  position: absolute; inset: 0; width: 400%; height: 500%;
+  background: url("./companion.webp") center / 100% 100% no-repeat;
+}
+@media print, (prefers-reduced-motion: reduce) { #companion, #companion-switch { display: none; } }
+#companion i.play {
+  height: 600%;
+  background-image: url("./companion-play.webp");
+}
+#companion[data-pose="rub"]::after {
+  content: "♥"; position: absolute; top: 0; right: 0; font-size: 18px;
+  line-height: 1; color: var(--accent); animation: affection .77s ease-out both;
+}
+@keyframes affection {
+  from { transform: translate(-5px,14px) scale(.6); opacity: 0; }
+  35%, 70% { opacity: 1; }
+  to { transform: translate(0,0); opacity: 0; }
+}
+#companion-yarn {
+  position: fixed; inset: 0 auto auto 0; z-index: 21; width: 48px; height: 48px;
+  min-height: 0; padding: 0; border: 0; background: none; color: var(--accent-tint);
+  cursor: grab; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none; touch-action: none;
+}
+#companion-yarn svg { width: 42px; margin: 3px; pointer-events: none; }
+#companion-yarn:active { cursor: grabbing; }
+#companion-yarn:disabled { pointer-events: none; opacity: 1; }
+#companion { -webkit-touch-callout: none; }
+#companion .fatty-rig, .fatty-rig b, .fatty-rig em {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+}
+#companion .fatty-rig { overflow: visible; opacity: 0; transform-origin: 50% 93%; }
+#companion.dressed.articulated .fatty-rig { opacity: 1; }
+#companion.dressed.articulated span { opacity: 0; }
+.fatty-rig em {
+  width: 500%; height: 500%;
+  background: url("./companion-rig.webp") center / 100% 100% no-repeat;
+}
+#companion.visible:not([data-pose="sleep"]), #companion.visible:not([data-pose="sleep"]) i,
+#companion-yarn:not([hidden]) { will-change: transform; }
+@media print, (prefers-reduced-motion: reduce) { #companion-yarn { display: none; } }
+/* Some screens are filled entirely with links or FAQ summaries. Reserve a
+   small, non-interactive gutter there for the resting face and ball. Keep
+   the card's text inset and the FAQ's text measure unchanged. */
+@media (pointer:coarse) and (max-width:767px) {
+  body:has(#companion-switch[aria-pressed="true"]:not([hidden])) {
+    & .product-card { margin-inline-start: 17px; }
+    & .product-card .card-body { padding-inline-start: 11px; }
+    & .faq summary { margin-inline-start: 17px; gap: 7px; }
+  }
+}

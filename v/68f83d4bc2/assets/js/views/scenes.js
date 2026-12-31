@@ -148,16 +148,29 @@ function bindFilm(scene, root, calm) {
   if (calm || !("IntersectionObserver" in window)) return;
   video.addEventListener("pause", () => { if (!byUs && !video.ended) stopped = true; byUs = false; });
   video.addEventListener("play", () => { stopped = false; });
+  const frame = $(".film-frame", scene);
+  const startMuted = () => {
+    if (!video.currentTime) video.muted = true;
+    video.play().catch(() => { /* not allowed to start by itself: the cover and the controls stay */ });
+  };
+  let autoplay;
   new IntersectionObserver((seen) => {
+    clearTimeout(autoplay);
     const part = seen.at(-1).intersectionRatio;
     if (part >= 0.5 && video.paused && !video.ended && !stopped) {
-      if (!video.currentTime) video.muted = true;
-      video.play().catch(() => { /* not allowed to start by itself: the cover and the controls stay */ });
+      // Scrolling straight through the film should not start a decoder just as
+      // the visitor grabs the comparison slider. An explicit play stays immediate.
+      if (!matchMedia(FILM.wideFrom).matches) return startMuted();
+      autoplay = setTimeout(() => {
+        if (!scene.isConnected || document.hidden || stopped || !video.paused || video.ended) return;
+        const r = frame.getBoundingClientRect();
+        if (Math.min(r.bottom,innerHeight)-Math.max(r.top,0) >= r.height/2) startMuted();
+      },200);
     } else if (part === 0 && !video.paused) {
       byUs = true;
       video.pause();
     }
-  }, { threshold: [0, 0.5] }).observe($(".film-frame", scene));
+  }, { threshold: [0, 0.5] }).observe(frame);
 }
 
 export function bindScenes(root) {
